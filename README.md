@@ -117,5 +117,6 @@ history.
 ## Status
 
 Early, actively developed. Current clean build: **1.5.34-clean.2**
-(Linux x86_64, .deb + AppImage). Code import into this repository is in
-progress; releases will follow on the Releases page.
+(Linux x86_64, .deb + AppImage). The clean codebase lives in this
+repository on `main`; Phase 2 (account rail, scratchpad, protected
+profile) is in progress. Releases will follow on the Releases page.
