@@ -15,25 +15,16 @@
     "files": [
       "main.js",
       "src/**/*.js",
-      "feishu-sync.js",
-      "mihomo-manager.js",
-      "bin/**/*",
       "hotkeys.html",
       "lock.html",
       "offline.html",
       "preload-chat-export.js",
       "preload-lock.js",
       "preload-popup.js",
-      "preload-prompt.js",
-      "password-prompt.html",
-      "backup-crypto.js",
       "preload-settings.js",
       "assets/**/*",
       "package.json",
       "!**/*.bak-*"
-    ],
-    "asarUnpack": [
-      "bin/**/*"
     ],
     "nsis": {
       "allowToChangeInstallationDirectory": true,
@@ -47,14 +38,6 @@
       "artifactName": "Muse-Portable-${version}.${ext}"
     },
     "productName": "Muse",
-    "publish": [
-      {
-        "owner": "xusofty-cyber",
-        "provider": "github",
-        "repo": "muse-ai-Desktop",
-        "releaseType": "draft"
-      }
-    ],
     "win": {
       "icon": "assets/icon.ico",
       "target": [
@@ -95,10 +78,14 @@
           "arch": "universal"
         }
       ]
-    }
-  },
-  "dependencies": {
-    "js-yaml": "^4.1.0"
+    },
+    "electronFuses": {
+      "enableCookieEncryption": true,
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false
+    },
+    "publish": null
   },
   "description": "Muse for Desktop (Windows, macOS, Linux): your personal AI agent in a native desktop app",
   "devDependencies": {
@@ -119,8 +106,7 @@
     "dist:mac": "electron-builder --mac dmg zip",
     "start": "electron . --no-sandbox",
     "check:links": "node scripts/check-link-rules.js",
-    "test:mihomo": "node test/test-embedded-mihomo.js",
-    "test": "npm run check:links && npm run test:mihomo"
+    "test": "npm run check:links && node test/test-state-migration.js"
   },
-  "version": "1.5.34"
+  "version": "1.5.34-clean.2"
 }

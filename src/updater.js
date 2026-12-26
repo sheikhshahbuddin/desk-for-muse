@@ -13,7 +13,7 @@ const { app, dialog, shell, net } = require('electron');
 // updates itself: check the GitHub releases feed, download the new portable
 // exe in the background, and swap it in on restart via a tiny detached
 // PowerShell helper. A .bak of the previous version is kept beside the exe.
-const UPDATE_REPO = 'xusofty-cyber/muse-ai-Desktop';
+const UPDATE_REPO = 'sheikhshahbuddin/muse-ai-Desktop';
 
 function cmpVersions(a, b) {
   const pa = String(a).split('.').map(Number);

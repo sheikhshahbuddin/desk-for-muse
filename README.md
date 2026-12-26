@@ -1,3 +1,61 @@
+> ## Clean fork — version 1.5.34-clean.1
+>
+> An unofficial, privacy-trimmed Linux desktop client for
+> [muse.ai](https://muse.ai) and meta.ai, forked from
+> [xusofty-cyber/muse-ai-Desktop](https://github.com/xusofty-cyber/muse-ai-Desktop)
+> (upstream v1.5.34). Not affiliated with or endorsed by Meta. You sign in
+> with your own account inside the app; no credentials are handled by the
+> wrapper itself.
+>
+> **Kept:** multiple account profiles with isolated sessions, account
+> dock/groups/aliases, muse.ai + meta.ai switching, quick-chat window,
+> tray, dark/light/system theme, global hotkeys, chat export
+> (Markdown/HTML/JSON, written with mode 0600), downloads with save dialog,
+> navigation allowlist, OAuth popups, permission prompts, WebRTC
+> protection, optional master-password lock screen, and a low-RAM mode
+> (only one profile window stays resident; switching flushes cookies,
+> clears the previous cache and destroys its window — unsent drafts in the
+> previous account can be lost on switch).
+>
+> **Removed entirely (code deleted, not just disabled):** Auto-Allow
+> automation that auto-clicked permission dialogs, Mihomo/proxy
+> configuration and per-profile proxy queues, exit-IP probe/monitor,
+> Feishu Bitable sync, session-cloning backup export/import, and the tray
+> clipboard dump. Sessions use your system network defaults. Settings
+> files from older builds are migrated safely: fields for removed
+> features are stripped on load, while profiles, logins, theme and lock
+> settings carry over.
+>
+> **Install (Linux x86_64):** Debian/Ubuntu/Kali — download the `.deb`
+> from Releases and run `sudo apt install ./muse-desktop_*.deb`.
+> Any distro — download the `.AppImage`, `chmod +x` it and run it
+> (needs FUSE/libfuse2, or run with `--appimage-extract-and-run`).
+> First-run defaults: system theme, English UI, lock off. Default
+> hotkeys: Ctrl+Shift+Space quick chat, Ctrl+Shift+M site switch,
+> Ctrl+Shift+N next account, Ctrl+Shift+E export chat, Ctrl+Shift+U mic
+> mute, Ctrl+Shift+O speaker mute, Ctrl+Shift+L lock — all rebindable in
+> Settings.
+>
+> **Data & privacy:** profiles and settings live in `~/.config/Muse`
+> (unchanged from upstream so existing logins carry over; a rename/rebrand
+> with migration is a later phase). Each account gets an isolated
+> Chromium session partition. On Linux without a keyring, Chromium may
+> store session cookies unencrypted on disk (file mode 600, directory
+> 700) — treat that folder like a password and never share backups of it.
+> The lock screen is a UI lock only, not disk encryption. No telemetry
+> endpoints were found in the app code during the fork audit.
+>
+> **Attribution & license:** all credit for the original app goes to the
+> upstream author (xusofty-cyber / Gc). Upstream README states MIT, but
+> the repository contains no LICENSE file and `package.json` says
+> `UNLICENSED`; this fork preserves attribution and does not invent a
+> license grant, so redistribution rights are unconfirmed.
+>
+> **Roadmap (next phase):** .rpm and tarball packages, ARM64 builds,
+> GitHub Releases automation, and an eventual rename/rebrand with data
+> migration. Sections below are upstream documentation and may describe
+> removed features.
+
 # Muse Desktop: Native Desktop Client for Muse AI & Meta AI (Windows, macOS, Linux)
 
 <div align="center">

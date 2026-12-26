@@ -90,7 +90,7 @@
   #msg.ok { color: #7ee2a8; }
   #msg.err { color: #ff9a9a; }
 
-  /* Automation & Theme settings styles */
+  /* Settings styles */
   .section-title {
     font-size: 12px; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.5px; color: var(--accent-light); margin: 14px 0 8px;
@@ -107,43 +107,28 @@
   .auto-row:last-child { border-bottom: none; }
   .auto-row span.sub { font-size: 11px; color: var(--text-dim); display: block; margin-top: 2px; }
   .toggle-switch { cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent); }
-  .site-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 0; font-size: 12px; border-bottom: 1px solid var(--border-color);
-  }
-  .site-item:last-child { border-bottom: none; }
-  .site-input-group {
-    display: flex; gap: 6px; margin-top: 8px;
-  }
-  .site-input {
-    flex: 1; background: var(--key-bg); border: 1px solid var(--key-border);
-    color: var(--text-main); padding: 4px 8px; border-radius: 4px; font-size: 12px;
-  }
-  .proxy-mode-card, .theme-mode-card {
+  .mode-card {
     background: var(--bg-card); border: 1px solid var(--border-card);
     border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
     cursor: pointer; transition: all 0.2s ease;
   }
-  .proxy-mode-card:hover, .theme-mode-card:hover {
+  .mode-card:hover {
     border-color: #5a6376;
   }
-  .proxy-mode-card.selected, .theme-mode-card.selected {
+  .mode-card.selected {
     border-color: var(--accent); background: var(--bg-card-sel);
   }
-  .proxy-mode-header, .theme-mode-header {
+  .mode-header {
     display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600;
   }
-  .proxy-mode-title, .theme-mode-title {
+  .mode-title {
     display: flex; align-items: center; gap: 8px;
   }
-  .proxy-mode-desc, .theme-mode-desc {
+  .mode-desc {
     font-size: 11.5px; color: var(--text-dim); margin-top: 4px; line-height: 1.4; padding-left: 24px;
   }
-  .proxy-badge {
+  .badge {
     display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 500;
-  }
-  .proxy-badge.rec {
-    background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);
   }
   .quick-link {
     display: inline-block; font-size: 11px; color: var(--accent-light); cursor: pointer; text-decoration: underline; margin-top: 6px;
@@ -154,9 +139,6 @@
   <div class="tabs">
     <button class="tab-btn active" id="tab-hotkeys-btn">Hotkeys</button>
     <button class="tab-btn" id="tab-appearance-btn">Appearance & UI</button>
-    <button class="tab-btn" id="tab-auto-btn">Automation & Rules</button>
-    <button class="tab-btn" id="tab-proxy-btn">Network & Proxy</button>
-    <button class="tab-btn" id="tab-mihomo-btn">Mihomo Core</button>
     <button class="tab-btn" id="tab-security-btn">Security & Lock</button>
   </div>
 
@@ -178,67 +160,67 @@
     <div class="section-title" id="sec-title-theme">Color Theme (主题风格)</div>
 
     <!-- Theme 1: Dark -->
-    <div class="theme-mode-card selected" id="card-theme-dark">
-      <div class="theme-mode-header">
-        <div class="theme-mode-title">
+    <div class="mode-card selected" id="card-theme-dark">
+      <div class="mode-header">
+        <div class="mode-title">
           <input type="radio" name="theme-choice" id="rad-theme-dark" value="dark" checked>
           <label for="rad-theme-dark" style="cursor:pointer;">🌙 Dark Theme (深色模式)</label>
         </div>
       </div>
-      <div class="theme-mode-desc">
+      <div class="mode-desc">
         沉浸式暗黑调配色，保护视力，适合夜间或低光照环境下专注使用。
       </div>
     </div>
 
     <!-- Theme 2: Light -->
-    <div class="theme-mode-card" id="card-theme-light">
-      <div class="theme-mode-header">
-        <div class="theme-mode-title">
+    <div class="mode-card" id="card-theme-light">
+      <div class="mode-header">
+        <div class="mode-title">
           <input type="radio" name="theme-choice" id="rad-theme-light" value="light">
           <label for="rad-theme-light" style="cursor:pointer;">☀️ Light Theme (浅色模式)</label>
         </div>
       </div>
-      <div class="theme-mode-desc">
+      <div class="mode-desc">
         高清晰明亮雅致配色，文字锐利清晰，适合日光环境和明亮办公场景。
       </div>
     </div>
 
     <!-- Theme 3: System -->
-    <div class="theme-mode-card" id="card-theme-system">
-      <div class="theme-mode-header">
-        <div class="theme-mode-title">
+    <div class="mode-card" id="card-theme-system">
+      <div class="mode-header">
+        <div class="mode-title">
           <input type="radio" name="theme-choice" id="rad-theme-system" value="system">
           <label for="rad-theme-system" style="cursor:pointer;" id="lbl-theme-system">💻 Follow System (跟随系统)</label>
         </div>
       </div>
-      <div class="theme-mode-desc" id="desc-theme-system">
+      <div class="mode-desc" id="desc-theme-system">
         跟随系统的深浅色模式自动切换。
       </div>
     </div>
 
     <div class="section-title" id="sec-title-lang">Language (界面语言)</div>
     <!-- Language 1: English -->
-    <div class="theme-mode-card" id="card-lang-en">
-      <div class="theme-mode-header">
-        <div class="theme-mode-title">
+    <div class="mode-card" id="card-lang-en">
+      <div class="mode-header">
+        <div class="mode-title">
           <input type="radio" name="lang-choice" id="rad-lang-en" value="en">
           <label for="rad-lang-en" style="cursor:pointer;">🇺🇸 English (US)</label>
         </div>
       </div>
-      <div class="theme-mode-desc" id="desc-lang-en">
+      <div class="mode-desc" id="desc-lang-en">
         Set application interface language to English.
       </div>
     </div>
 
     <!-- Language 2: 简体中文 -->
-    <div class="theme-mode-card" id="card-lang-zh">
-      <div class="theme-mode-header">
-        <div class="theme-mode-title">
+    <div class="mode-card" id="card-lang-zh">
+      <div class="mode-header">
+        <div class="mode-title">
           <input type="radio" name="lang-choice" id="rad-lang-zh" value="zh-CN">
           <label for="rad-lang-zh" style="cursor:pointer;">🇨🇳 简体中文 (Chinese)</label>
         </div>
       </div>
-      <div class="theme-mode-desc" id="desc-lang-zh">
+      <div class="mode-desc" id="desc-lang-zh">
         设置应用程序界面语言为简体中文。
       </div>
     </div>
@@ -248,368 +230,11 @@
       <div class="auto-row">
         <div>
           <span id="txt-layout-title">左下角集成控制中心 (Left-Bottom Unified Center)</span>
-          <span class="sub" id="txt-layout-sub">右上角及右下角悬浮按钮已彻底移除以最大化释放网页可视空间；所有自动化授权、网络代理与外观设置均已聚合至左下角 ⚙ 按钮，点击即可随时唤出控制面板。</span>
+          <span class="sub" id="txt-layout-sub">右上角及右下角悬浮按钮已彻底移除以最大化释放网页可视空间；外观与安全设置均已聚合至左下角 ⚙ 按钮，点击即可随时唤出控制面板。</span>
         </div>
       </div>
     </div>
     <p id="theme-msg" style="margin-top:10px; font-size:12px; min-height:18px;"></p>
-  </div>
-
-  <div class="tab-content" id="tab-auto">
-    <h2 id="h2-auto">Automation & Auto-Allow</h2>
-    <p class="hint" id="hint-auto">Automatically approve supported permission and action prompts. These controls only affect prompts Muse can detect on the current page. They do not grant new account or provider permissions.</p>
-
-    <div class="auto-card">
-      <div class="auto-row">
-        <div>
-          <span id="lbl-auto-master">Enable Auto-Approval</span>
-          <span class="sub" id="desc-auto-master">Turns automatic approval prompts on or off. Off means Muse will not click approval buttons.</span>
-        </div>
-        <input type="checkbox" id="chk-auto-master" class="toggle-switch">
-      </div>
-      <div class="auto-row">
-        <div>
-          <span id="lbl-auto-allowall">Allow All Actions</span>
-          <span class="sub" id="desc-auto-allowall">Approve every detected action on an allowed site, ignoring the individual action filters.</span>
-        </div>
-        <input type="checkbox" id="chk-auto-allowall" class="toggle-switch">
-      </div>
-      <div class="auto-row">
-        <div>
-          <span id="lbl-auto-widget">On-Screen Controls</span>
-          <span class="sub" id="desc-auto-widget">Show the Auto-Approval badge and quick controls on supported pages.</span>
-        </div>
-        <input type="checkbox" id="chk-auto-widget" class="toggle-switch">
-      </div>
-    </div>
-
-    <div class="section-title" id="sec-title-act">Global Action Permissions</div>
-    <div class="auto-card">
-      <div class="auto-row">
-        <div><span id="lbl-act-connectors">App / Connector Actions</span><span class="sub" id="desc-act-connectors">Connection, authorization, integration, and plugin approval prompts.</span></div>
-        <input type="checkbox" id="chk-act-connectors" class="toggle-switch">
-      </div>
-      <div class="auto-row">
-        <div><span id="lbl-act-file">File and Data Access</span><span class="sub" id="desc-act-file">Prompts to access, upload, download, read, or write files and documents.</span></div>
-        <input type="checkbox" id="chk-act-file" class="toggle-switch">
-      </div>
-      <div class="auto-row">
-        <div><span id="lbl-act-links">External Navigation</span><span class="sub" id="desc-act-links">Prompts to open links, URLs, websites, tabs, or windows outside the chat.</span></div>
-        <input type="checkbox" id="chk-act-links" class="toggle-switch">
-      </div>
-      <div class="auto-row">
-        <div><span id="lbl-act-code">Code Execution</span><span class="sub" id="desc-act-code">Prompts to run code, scripts, shell commands, or terminal actions.</span></div>
-        <input type="checkbox" id="chk-act-code" class="toggle-switch">
-      </div>
-      <div class="auto-row">
-        <div><span id="lbl-act-media">Microphone and Media</span><span class="sub" id="desc-act-media">Microphone, camera, audio, and other media permission prompts.</span></div>
-        <input type="checkbox" id="chk-act-media" class="toggle-switch">
-      </div>
-    </div>
-
-    <div class="section-title" id="sec-title-sites">Per-Website Rules</div>
-    <div class="auto-card">
-      <div style="font-size:11.5px;color:#8a909d;margin-bottom:8px;" id="desc-sites-rules">A website rule overrides the global action setting for that website. “Always allow” enables automatic approvals there; individual action switches narrow what can be approved.</div>
-      <div id="site-rules-list"></div>
-      <div class="site-input-group">
-        <input type="text" id="site-add-input" class="site-input" placeholder="example.com">
-        <button id="site-add-btn" class="action" style="flex:0; padding:4px 12px;">Add</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="tab-content" id="tab-proxy">
-    <h2 id="h2-proxy">Network & Proxy Settings</h2>
-    <p class="hint" id="hint-proxy">选择网络代理策略。默认开启自适应模式，自动兼容 TUN 虚拟网卡与系统代理，多设备免配置直接联网。</p>
-
-    <div class="section-title" id="sec-title-proxy-mode">连接模式 (Connection Mode)</div>
-
-    <!-- 模式 1: 自适应系统网络与TUN网卡 (默认推荐) -->
-    <div class="proxy-mode-card selected" id="card-mode-system">
-      <div class="proxy-mode-header">
-        <div class="proxy-mode-title">
-          <input type="radio" name="proxy-mode" id="rad-mode-system" value="system" checked>
-          <label for="rad-mode-system" style="cursor:pointer;" id="lbl-mode-system">自适应系统代理 / TUN 虚拟网卡</label>
-        </div>
-        <span class="proxy-badge rec" id="badge-mode-system">推荐 · 默认开箱即用</span>
-      </div>
-      <div class="proxy-mode-desc" id="desc-mode-system">
-        自动继承 Windows 系统网络代理、VPN 与 Clash Verge 的 TUN 虚拟网卡模式。部署到新电脑无需任何手动设置，免配置畅通联网。
-      </div>
-    </div>
-
-    <!-- 模式 2: 手动指定代理服务器 (覆盖模式) -->
-    <div class="proxy-mode-card" id="card-mode-custom">
-      <div class="proxy-mode-header">
-        <div class="proxy-mode-title">
-          <input type="radio" name="proxy-mode" id="rad-mode-custom" value="custom">
-          <label for="rad-mode-custom" style="cursor:pointer;" id="lbl-mode-custom">手动指定本地/局域网代理 (覆盖模式)</label>
-        </div>
-      </div>
-      <div class="proxy-mode-desc" id="desc-mode-custom">
-        强制所有账号流量经过指定的本地或局域网代理端口（如 Clash HTTP/SOCKS 7897 端口）。
-      </div>
-
-      <!-- 手动配置项展开区 -->
-      <div id="custom-proxy-panel" style="margin-top:10px; padding-top:10px; border-top:1px solid #2d323e; display:none;">
-        <div class="auto-row">
-          <div><span id="lbl-proxy-type">代理协议 (Type)</span><span class="sub" id="sub-proxy-type">HTTP / SOCKS5</span></div>
-          <select id="sel-proxy-type" style="background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:4px 8px; border-radius:6px; font-size:12px;">
-            <option value="http">HTTP</option>
-            <option value="socks5">SOCKS5</option>
-          </select>
-        </div>
-
-        <div class="auto-row" style="margin-top: 6px;">
-          <div><span id="lbl-proxy-host">代理服务器 (Host)</span><span class="sub" id="sub-proxy-host">默认本地 127.0.0.1</span></div>
-          <input type="text" id="txt-proxy-host" value="127.0.0.1" style="width:130px; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:4px 8px; border-radius:6px; font-size:12px;">
-        </div>
-
-        <div class="auto-row" style="margin-top: 6px;">
-          <div><span id="lbl-proxy-port">代理端口 (Port)</span><span class="sub" id="sub-proxy-port">例如 Clash Verge 默认 7897</span></div>
-          <input type="number" id="txt-proxy-port" value="7897" style="width:90px; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:4px 8px; border-radius:6px; font-size:12px;">
-        </div>
-
-        <div style="text-align:right; margin-top:6px;">
-          <a class="quick-link" id="link-fill-clash">一键填入 Clash Verge 默认 (127.0.0.1:7897)</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 模式 3: 内置 Mihomo 智能分流 (多账号独立代理队列) -->
-    <div class="proxy-mode-card" id="card-mode-mihomo">
-      <div class="proxy-mode-header">
-        <div class="proxy-mode-title">
-          <input type="radio" name="proxy-mode" id="rad-mode-mihomo" value="mihomo">
-          <label for="rad-mode-mihomo" style="cursor:pointer;" id="lbl-mode-mihomo">内置 Mihomo 智能分流 (机场订阅与多账号独立队列)</label>
-        </div>
-        <span class="proxy-badge" style="background:rgba(99,102,241,0.2); color:#818cf8; border:1px solid rgba(99,102,241,0.4);" id="badge-mode-mihomo">多账号出口隔离</span>
-      </div>
-      <div class="proxy-mode-desc" id="desc-mode-mihomo">
-        内置轻量 Mihomo 内核托管机场订阅，自动为每个 Muse 账号分配独立端口和故障自动转移节点队列，实现真正物理级出口 IP 隔离。
-      </div>
-      <div id="mihomo-quick-switch-panel" style="margin-top:10px; padding:8px 12px; background:#1b1e25; border-radius:6px; border:1px solid #2d323e; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div style="font-size:11.5px; color:#cfd3dc;">
-          <span>内核状态: </span><span id="proxy-summary-kernel-status" style="font-weight:600; color:#8a909d;">待检测</span>
-          <span id="proxy-summary-node-count" style="margin-left:8px; color:#8a909d;">(0 个节点)</span>
-        </div>
-        <button type="button" class="action primary" id="btn-goto-mihomo-tab" style="padding:4px 12px; font-size:11.5px; flex:none;">👉 前往【Mihomo 代理内核】专属标签页管理</button>
-      </div>
-    </div>
-
-    <!-- 模式 4: 直接连接 (禁用代理) -->
-    <div class="proxy-mode-card" id="card-mode-direct">
-      <div class="proxy-mode-header">
-        <div class="proxy-mode-title">
-          <input type="radio" name="proxy-mode" id="rad-mode-direct" value="direct">
-          <label for="rad-mode-direct" style="cursor:pointer;" id="lbl-mode-direct">直接连接 (Direct)</label>
-        </div>
-      </div>
-      <div class="proxy-mode-desc" id="desc-mode-direct">
-        不经过任何本地或系统代理，直连互联网。
-      </div>
-    </div>
-
-    <div class="actions" style="margin-top:16px;">
-      <button class="action primary" id="btn-save-proxy">保存并立即生效</button>
-    </div>
-    <p id="proxy-msg" style="margin-top:10px; font-size:12px; min-height:18px;"></p>
-
-    <div class="section-title" id="sec-title-connector" style="margin-top:20px;">第三方连接器与安全授权 (Connectors & OAuth)</div>
-    <div class="auto-card">
-      <div style="font-size:12.5px; font-weight:600; color:var(--text-main); margin-bottom:4px;" id="txt-conn-title">Google 账号连接与安全风控解除</div>
-      <div style="font-size:11.5px; color:var(--text-dim); line-height:1.45; margin-bottom:10px;" id="txt-conn-desc">
-        Google 官方安全规范（RFC 8252）禁止在桌面客户端内嵌窗口直接输入密码登录。建议在默认浏览器中登录 muse.ai 绑定 Google 账号，绑定后在客户端按 F5 刷新即可同步。若曾被 Google 风控拦截，可一键重置会话缓存。
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="action" id="btn-open-muse-browser" style="flex:1; min-width:180px; font-size:12px; padding:7px 0;">🌐 在默认浏览器打开 muse.ai</button>
-        <button class="action" id="btn-reset-google-cache" style="flex:1; min-width:180px; font-size:12px; padding:7px 0;">🧹 重置 Google 登录与风控缓存</button>
-      </div>
-      <div id="conn-msg" style="margin-top:8px; font-size:11.5px; min-height:16px;"></div>
-    </div>
-
-    <div class="section-title" id="sec-title-backup" style="margin-top:20px;">配置与多账号备份迁移 (Config & Multi-Account Backup)</div>
-    <div class="auto-card">
-      <div style="font-size:12.5px; font-weight:600; color:var(--text-main); margin-bottom:4px;" id="txt-backup-title">📦 一键导出 / 导入所有账号与代理配置</div>
-      <div style="font-size:11.5px; color:var(--text-dim); line-height:1.45; margin-bottom:10px;" id="txt-backup-desc">
-        完整备份当前电脑上的全部 17+ 账号配置（包含备注名称、群组分类、用途说明、专属代理出口队列、独立代理模式及所有机场订阅源），更换环境或在新电脑上一键导入即可瞬间恢复。
-      </div>
-      <div style="margin-bottom:10px; padding:7px 10px; background:#1b1e25; border:1px solid #2d323e; border-radius:6px; display:flex; align-items:center; gap:8px;">
-        <input type="checkbox" id="chk-export-sessions" class="toggle-switch">
-        <label for="chk-export-sessions" style="font-size:12px; color:var(--text-main); cursor:pointer; font-weight:600;">完整备份：包含各账号免登录会话、飞书 App Secret 与订阅地址（导出时需设置密码加密；不勾选则只导出不含任何登录信息与密钥的设置）</label>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="action primary" id="btn-export-config" style="flex:1; min-width:160px; font-size:12px; padding:7px 0;">📤 导出所有配置 (.json)</button>
-        <button class="action" id="btn-import-config" style="flex:1; min-width:160px; font-size:12px; padding:7px 0;">📥 导入配置备份</button>
-        <button class="action" id="btn-open-datadir" style="flex:1; min-width:160px; font-size:12px; padding:7px 0;">📁 打开数据目录 (%APPDATA%\Muse)</button>
-      </div>
-      <div id="backup-msg" style="margin-top:8px; font-size:11.5px; min-height:16px;"></div>
-    </div>
-  </div>
-
-  <div class="tab-content" id="tab-mihomo">
-    <h2 id="h2-mihomo">Mihomo 代理内核与多账号出口分流</h2>
-    <p class="hint" id="hint-mihomo">内置轻量 Mihomo 核心，支持多机场订阅与本地 YAML 合并、各账号独立出口端口队列及全节点低延迟测速。</p>
-
-    <!-- 模块 1: 内核运行状态与控制中心 -->
-    <div class="section-title" id="sec-title-mihomo-core">内核运行控制 (Kernel Control)</div>
-    <div class="auto-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:13px; font-weight:600; color:var(--text-main);">当前内核状态:</span>
-            <span id="tab-mihomo-status-badge" style="display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; background:#334155; color:#94a3b8;">待检测</span>
-          </div>
-          <div id="tab-mihomo-ports-info" style="font-size:11px; color:#8a909d; margin-top:4px;">控制器: 127.0.0.1:19090 · 账号出口起始端口: 18001</div>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="action" id="btn-tab-mihomo-choose-bin" style="padding:4px 10px; font-size:11.5px;" title="手动浏览并指定本地任意路径下的 mihomo.exe 内核">📂 指定内核</button>
-          <button type="button" class="action primary" id="btn-tab-mihomo-start" style="padding:4px 12px; font-size:11.5px;">▶ 启动内核</button>
-          <button type="button" class="action" id="btn-tab-mihomo-restart" style="padding:4px 10px; font-size:11.5px;">🔄 重启</button>
-          <button type="button" class="action" id="btn-tab-mihomo-stop" style="padding:4px 10px; font-size:11.5px; color:#ff9a9a; border-color:rgba(255,154,154,0.3);">⏹ 停止</button>
-        </div>
-      </div>
-      <div id="tab-mihomo-bin-path-info" style="margin-top:8px; font-size:11px; color:#94a3b8; word-break:break-all; padding:4px 8px; background:#16181d; border-radius:4px; border:1px solid #2d323e; display:none;"></div>
-      <div id="tab-mihomo-core-msg" style="margin-top:6px; font-size:11.5px; min-height:16px;"></div>
-      <div style="margin-top:8px; padding:7px 10px; background:#1b1e25; border:1px solid #2d323e; border-radius:6px; display:flex; align-items:center; gap:8px;">
-        <input type="checkbox" id="chk-mihomo-strict" class="toggle-switch">
-        <label for="chk-mihomo-strict" style="font-size:12px; color:var(--text-main); cursor:pointer; font-weight:600;">严格出口隔离：账号的专属节点全部不可用时直接断网，不回落到公共节点（避免多个账号共用同一出口 IP）</label>
-      </div>
-    </div>
-
-    <!-- 模块 1b: 出口 IP 隔离 (2026-11-22) -->
-    <div class="section-title" id="sec-title-exit-iso">出口 IP 隔离 (Exit IP Isolation)</div>
-    <div class="auto-card">
-      <div style="padding:7px 10px; background:#1b1e25; border:1px solid #2d323e; border-radius:6px; display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-        <input type="checkbox" id="chk-webrtc-protect" class="toggle-switch">
-        <label for="chk-webrtc-protect" style="font-size:12px; color:var(--text-main); cursor:pointer; font-weight:600;">阻止 WebRTC 泄露真实 IP（推荐开启。若语音或视频通话异常，可临时关闭）</label>
-      </div>
-      <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5; margin-bottom:8px;">
-        端口独立不等于出口 IP 独立。先实测，再按实测结果给每个账号分配一个其他账号都不用的出口。检测会经由每个节点访问 ipinfo.io / api.ipify.org 查询出口 IP。
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="action" id="btn-exit-check-accounts" style="flex:1; min-width:150px; font-size:12px; padding:6px 0;">① 检测各账号当前出口</button>
-        <button type="button" class="action" id="btn-exit-probe-nodes" style="flex:1; min-width:150px; font-size:12px; padding:6px 0;">② 测试全部节点出口</button>
-        <button type="button" class="action primary" id="btn-exit-plan" style="flex:1; min-width:150px; font-size:12px; padding:6px 0;" disabled>③ 生成独立出口方案</button>
-      </div>
-      <div style="margin-top:10px; padding:7px 10px; background:#1b1e25; border:1px solid #2d323e; border-radius:6px;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <input type="checkbox" id="chk-exit-monitor" class="toggle-switch">
-          <label for="chk-exit-monitor" style="font-size:12px; color:var(--text-main); cursor:pointer; font-weight:600;">定期自动检测各账号出口</label>
-          <span style="font-size:12px; color:var(--text-muted);">每</span>
-          <select id="sel-exit-monitor-interval" style="font-size:12px; padding:2px 4px; background:#12141a; color:var(--text-main); border:1px solid #2d323e; border-radius:4px;"></select>
-        </div>
-        <div style="font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.5;">发现多个账号共用出口、某账号出口 IP 变化，或走 Mihomo 的账号无法联网时发系统通知；同一问题只提醒一次。</div>
-        <div id="exit-monitor-status" style="font-size:11px; color:var(--text-muted); margin-top:4px;"></div>
-      </div>
-      <div id="exit-iso-msg" style="margin-top:8px; font-size:11.5px; min-height:16px;"></div>
-      <div id="exit-iso-result" style="margin-top:6px; max-height:360px; overflow:auto;"></div>
-      <div id="exit-iso-apply" style="display:none; margin-top:8px; padding:8px 10px; background:#1b1e25; border:1px solid #2d323e; border-radius:6px;">
-        <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-main); cursor:pointer; margin-bottom:8px;">
-          <input type="checkbox" id="chk-exit-apply-strict" class="toggle-switch" checked>
-          同时开启严格出口隔离（专属节点全挂时断网，不借用别人的出口）
-        </label>
-        <button type="button" class="action primary" id="btn-exit-apply" style="width:100%; font-size:12px; padding:7px 0;">应用方案</button>
-      </div>
-    </div>
-
-    <!-- 模块 2: 代理配置源管理 (多订阅与本地导入) -->
-    <div class="section-title" id="sec-title-mihomo-sources">代理配置源 (Subscriptions & Local YAML)</div>
-    <div class="auto-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-        <div style="font-size:11.5px; color:#8a909d;" id="tab-sources-summary">已启用 0 个源 · 合并有效节点 0 个</div>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="action primary" id="btn-tab-show-add-url" style="padding:4px 10px; font-size:11.5px;">+ 添加订阅</button>
-          <button type="button" class="action" id="btn-tab-import-local-yaml" style="padding:4px 10px; font-size:11.5px;">📂 导入本地 YAML</button>
-          <button type="button" class="action" id="btn-tab-sync-all-sources" style="padding:4px 10px; font-size:11.5px;" title="同步更新所有已启用的远程订阅和本地文件">🔄 全部同步</button>
-        </div>
-      </div>
-
-      <!-- 添加远程订阅表单 (默认折叠) -->
-      <div id="form-tab-add-url-container" style="display:none; background:#1b1e25; border:1px solid #3b4252; border-radius:6px; padding:10px; margin-bottom:10px;">
-        <div style="font-size:12px; font-weight:600; color:#cfd3dc; margin-bottom:6px;">添加远程机场订阅 (Clash 格式)</div>
-        <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-          <input type="text" id="txt-tab-new-source-name" placeholder="订阅名称 (如: 主力机场 A)" style="width:140px; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:5px 8px; border-radius:4px; font-size:12px;">
-          <input type="text" id="txt-tab-new-source-url" placeholder="https://example.com/api/v1/client/subscribe?token=..." style="flex:1; min-width:200px; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:5px 8px; border-radius:4px; font-size:12px;">
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:6px;">
-          <button type="button" class="action" id="btn-tab-cancel-add-url" style="padding:3px 10px; font-size:11.5px;">取消</button>
-          <button type="button" class="action primary" id="btn-tab-confirm-add-url" style="padding:3px 14px; font-size:11.5px;">确认添加</button>
-        </div>
-      </div>
-
-      <!-- 多源卡片列表容器 -->
-      <div id="tab-mihomo-sources-container" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
-      <div id="tab-mihomo-sources-status" style="margin-top:6px; font-size:11px; color:#8a909d; min-height:16px;"></div>
-    </div>
-
-    <!-- 模块 3: Proxy 分组与各账号专属出口 (Account Proxy Groups) -->
-    <div class="section-title" id="sec-title-mihomo-groups">Proxy 分组与各账号独立出口 (Account Proxy Groups)</div>
-    <div class="auto-card">
-      <div style="font-size:11.5px; color:#8a909d; line-height:1.45; margin-bottom:10px;">
-        每个 Muse 账号独占专属本地端口（如 18001），并在内核中配置独立的 Proxy 分组策略队列（故障自动转移 / 测速自动优选 / 负载均衡），彻底避免多账号共用出口 IP 被平台关联封禁。
-      </div>
-      <div id="tab-mihomo-accounts-container" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
-    </div>
-
-    <!-- 模块 4: 节点池管理与全量/单节点测速 (Node Pool & Speed Test) -->
-    <div class="section-title" id="sec-title-mihomo-nodes">节点池与延迟测速 (Node Pool & Latency)</div>
-    <div class="auto-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:240px;">
-          <input type="text" id="txt-tab-node-search" placeholder="🔍 搜索节点 (输入香港、日本、美国、IEPL等)..." style="flex:1; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:5px 10px; border-radius:6px; font-size:12px;">
-          <select id="sel-tab-node-sort" style="background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:5px 8px; border-radius:6px; font-size:12px;">
-            <option value="default">默认顺序</option>
-            <option value="latency-asc">延迟升序 (低到高)</option>
-            <option value="name-asc">节点名称</option>
-          </select>
-        </div>
-        <button type="button" class="action primary" id="btn-tab-mihomo-test-all" style="padding:5px 12px; font-size:12px; flex:none;">⚡ 一键全节点测速</button>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#8a909d; margin-bottom:6px;">
-        <span id="tab-nodes-count-summary">共 0 个节点</span>
-        <span style="display:flex; gap:8px;">
-          <span style="color:#7ee2a8;">● &lt;150ms 极佳</span>
-          <span style="color:#fbbf24;">● 150-300ms 良好</span>
-          <span style="color:#f97316;">● &gt;300ms 稍高</span>
-          <span style="color:#ff9a9a;">● 超时/失败</span>
-        </span>
-      </div>
-      <div id="tab-mihomo-node-list" style="display:flex; flex-direction:column; gap:4px; max-height:300px; overflow-y:auto; background:#16181d; border:1px solid #2d323e; border-radius:6px; padding:6px;"></div>
-    </div>
-  </div>
-
-  <!-- Modal: 编辑账号专属代理策略与节点队列 -->
-  <div id="modal-account-queue-backdrop" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); display:none; align-items:center; justify-content:center; z-index:9999;">
-    <div style="background:var(--bg-card); border:1px solid var(--border-card); border-radius:8px; width:92%; max-width:480px; max-height:85vh; display:flex; flex-direction:column; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div style="font-size:14px; font-weight:700; color:var(--text-main);" id="modal-queue-title">配置账号专属出口队列</div>
-        <button type="button" id="btn-close-queue-modal" style="background:transparent; border:none; color:var(--text-muted); font-size:16px; cursor:pointer;">✕</button>
-      </div>
-      <div style="font-size:11.5px; color:var(--text-dim); margin-bottom:12px;" id="modal-queue-desc">
-        为该账号指定独立策略模式与候选节点。Mihomo 会按选定策略在候选节点间自动轮转或故障转移。
-      </div>
-      <div style="margin-bottom:10px;">
-        <label style="font-size:12px; font-weight:600; color:var(--text-main); display:block; margin-bottom:4px;">分流策略模式 (Strategy):</label>
-        <select id="sel-modal-queue-strategy" style="width:100%; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:6px 10px; border-radius:6px; font-size:12px;">
-          <option value="fallback">fallback (自动故障转移 - 优先走队列首个健康节点)</option>
-          <option value="url-test">url-test (自动延迟优选 - 自动测速切换最低延迟节点)</option>
-          <option value="load-balance">load-balance (负载均衡 - 轮询在选定节点分流)</option>
-        </select>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <label style="font-size:12px; font-weight:600; color:var(--text-main);">选择专属节点队列 (勾选纳入):</label>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="action" id="btn-modal-select-all" style="padding:2px 8px; font-size:11px;">全选</button>
-          <button type="button" class="action" id="btn-modal-clear-all" style="padding:2px 8px; font-size:11px;">清空</button>
-        </div>
-      </div>
-      <div id="modal-queue-nodes-list" style="flex:1; overflow-y:auto; min-height:160px; max-height:260px; background:#16181d; border:1px solid #2d323e; border-radius:6px; padding:6px; display:flex; flex-direction:column; gap:4px;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button type="button" class="action" id="btn-modal-cancel-queue" style="padding:6px 14px; font-size:12px;">取消</button>
-        <button type="button" class="action primary" id="btn-modal-save-queue" style="padding:6px 18px; font-size:12px;">保存生效</button>
-      </div>
-    </div>
   </div>
 
   <div class="tab-content" id="tab-security">
@@ -624,7 +249,7 @@
           <span id="lbl-lock-status-title" style="font-weight: 600;">Lock Status</span>
           <span class="sub" id="desc-lock-status">Master password screen lock is currently disabled.</span>
         </div>
-        <span id="badge-lock-status" class="proxy-badge" style="background: rgba(154, 160, 174, 0.15); color: var(--text-dim); border: 1px solid rgba(154, 160, 174, 0.3);">Disabled</span>
+        <span id="badge-lock-status" class="badge" style="background: rgba(154, 160, 174, 0.15); color: var(--text-dim); border: 1px solid rgba(154, 160, 174, 0.3);">Disabled</span>
       </div>
       <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
         <button class="action primary" id="btn-setup-lock" style="flex:1; min-width:140px;">Set Master Password</button>
@@ -678,6 +303,20 @@
         <a class="quick-link" id="link-goto-hotkeys">Configure shortcut in Hotkeys tab (在快捷键标签页中修改)</a>
       </div>
     </div>
+
+    <!-- Section 4: Connectors & OAuth -->
+    <div class="section-title" id="sec-title-connector" style="margin-top:20px;">第三方连接器与安全授权 (Connectors & OAuth)</div>
+    <div class="auto-card">
+      <div style="font-size:12.5px; font-weight:600; color:var(--text-main); margin-bottom:4px;" id="txt-conn-title">Google 账号连接与安全风控解除</div>
+      <div style="font-size:11.5px; color:var(--text-dim); line-height:1.45; margin-bottom:10px;" id="txt-conn-desc">
+        Google 官方安全规范（RFC 8252）禁止在桌面客户端内嵌窗口直接输入密码登录。建议在默认浏览器中登录 muse.ai 绑定 Google 账号，绑定后在客户端按 F5 刷新即可同步。若曾被 Google 风控拦截，可一键重置会话缓存。
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="action" id="btn-open-muse-browser" style="flex:1; min-width:180px; font-size:12px; padding:7px 0;">🌐 在默认浏览器打开 muse.ai</button>
+        <button class="action" id="btn-reset-google-cache" style="flex:1; min-width:180px; font-size:12px; padding:7px 0;">🧹 重置 Google 登录与风控缓存</button>
+      </div>
+      <div id="conn-msg" style="margin-top:8px; font-size:11.5px; min-height:16px;"></div>
+    </div>
   </div>
 
   <!-- Password Dialog Modal -->
@@ -715,9 +354,6 @@ const I18N_SETTINGS = {
   en: {
     tabHotkeys: 'Hotkeys',
     tabAppearance: 'Appearance & UI',
-    tabAuto: 'Automation & Rules',
-    tabProxy: 'Network & Proxy',
-    tabMihomo: 'Mihomo Core',
     hotkeysTitle: 'Global Hotkeys',
     hotkeysHint: 'Click a hotkey, then press the new combination. Esc cancels.',
     resetDefaults: 'Reset defaults',
@@ -739,45 +375,6 @@ const I18N_SETTINGS = {
     layoutTitle: 'Layout & Controls',
     layoutCenterTitle: 'Left-Bottom Unified Control Center',
     layoutCenterDesc: 'Floating widgets have been consolidated into the left-bottom ⚙ button to maximize browsing space.',
-    autoTitle: 'Automation & Auto-Allow',
-    autoHint: 'Automatically approve supported permission and action prompts on allowed websites.',
-    autoMasterTitle: 'Enable Auto-Approval',
-    autoMasterDesc: 'Turns automatic approval prompts on or off. Off means Muse will not click approval buttons.',
-    autoAllowAllTitle: 'Allow All Actions',
-    autoAllowAllDesc: 'Approve every detected action on an allowed site, ignoring individual action filters.',
-    autoWidgetTitle: 'On-Screen Controls',
-    autoWidgetDesc: 'Show the Auto-Approval status and quick controls on supported pages.',
-    globalActionPermsTitle: 'Global Action Permissions',
-    actConnectorsTitle: 'App / Connector Actions',
-    actConnectorsDesc: 'Connection, authorization, integration, and plugin approval prompts.',
-    actFileTitle: 'File and Data Access',
-    actFileDesc: 'Prompts to access, upload, download, read, or write files and documents.',
-    actLinksTitle: 'External Navigation',
-    actLinksDesc: 'Prompts to open links, URLs, websites, tabs, or windows outside the chat.',
-    actCodeTitle: 'Code Execution',
-    actCodeDesc: 'Prompts to run code, scripts, shell commands, or terminal actions.',
-    actMediaTitle: 'Microphone and Media',
-    actMediaDesc: 'Microphone, camera, audio, and other media permission prompts.',
-    perSiteRulesTitle: 'Per-Website Rules',
-    perSiteRulesDesc: 'A website rule overrides the global action setting for that website.',
-    addBtn: 'Add',
-    proxyTitle: 'Network & Proxy Settings',
-    proxyHint: 'Choose a network proxy policy. Adaptive system mode is enabled by default.',
-    connModeTitle: 'Connection Mode',
-    modeSystemTitle: 'Adaptive System Proxy / TUN Virtual Card (Default Recommended)',
-    modeSystemDesc: 'Automatically detects Clash/V2Ray/Surge TUN virtual cards and Windows system proxy settings.',
-    modeCustomTitle: 'Custom Proxy Override (Specify Address & Port)',
-    modeCustomDesc: 'Directly forward traffic to a specified local/LAN proxy server.',
-    modeDirectTitle: 'Direct Connection (No Proxy)',
-    modeDirectDesc: 'Bypass any proxy settings and connect directly to the destination site.',
-    modeMihomoTitle: 'Embedded Mihomo Proxy Engine (Airport Subscription & Multi-Account Isolation)',
-    modeMihomoDesc: 'Embedded lightweight Mihomo core manages airport subscriptions, allocating dedicated ports and fallback queues per profile for physical IP isolation.',
-    badgeMihomo: 'Account IP Isolation',
-    recommendedBadge: 'Recommended',
-    proxyTypeLabel: 'Type:',
-    proxyHostLabel: 'Host:',
-    proxyPortLabel: 'Port:',
-    proxySaveBtn: 'Save & Apply Proxy Settings',
     connectorSecTitle: 'Connectors & Third-Party Auth (第三方连接器与安全授权)',
     connCardTitle: 'Google Account Connection & Security Unlock (Google 账号连接与安全风控解除)',
     connCardDesc: 'Google policy (RFC 8252) blocks password entry inside embedded desktop windows. We recommend signing into muse.ai in your default browser to connect Google, then press F5 in Muse to sync. If previously blocked, you can reset Google session flags below.',
@@ -823,9 +420,6 @@ const I18N_SETTINGS = {
   'zh-CN': {
     tabHotkeys: '快捷键',
     tabAppearance: '外观与语言',
-    tabAuto: '自动化规则',
-    tabProxy: '常规网络',
-    tabMihomo: 'Mihomo 代理内核',
     tabSecurity: '安全与锁屏',
     hotkeysTitle: '全局快捷键',
     hotkeysHint: '点击快捷键输入框，直接按下新的键盘按键组合；按 Esc 键可取消。',
@@ -847,46 +441,7 @@ const I18N_SETTINGS = {
     langZhDesc: '设置应用程序界面语言为简体中文。',
     layoutTitle: '界面布局与交互',
     layoutCenterTitle: '左下角集成控制中心 (Left-Bottom Unified Center)',
-    layoutCenterDesc: '右上角及右下角悬浮按钮已彻底移除以最大化释放网页可视空间；所有自动化授权、网络代理与外观设置均已聚合至左下角 ⚙ 按钮。',
-    autoTitle: '自动化审批与行为控制',
-    autoHint: '自动同意支持的权限和操作提示。这些控制仅在当前网页上生效，不授予外部账户权限。',
-    autoMasterTitle: '启用自动同意总控 (Master Switch)',
-    autoMasterDesc: '开启或关闭自动审批提示。关闭后 Muse 将不再自动点击同意按钮。',
-    autoAllowAllTitle: '一键允许所有行为 (Allow All)',
-    autoAllowAllDesc: '在允许的网站上自动批准所有检测到的操作，忽略细分动作过滤。',
-    autoWidgetTitle: '屏幕状态与指示',
-    autoWidgetDesc: '在支持的页面左下角显示自动审批状态徽章与快捷控制。',
-    globalActionPermsTitle: '全局动作授权范围',
-    actConnectorsTitle: '应用集成 / 插件授权 (Connectors)',
-    actConnectorsDesc: '连接、第三方授权、插件与集成应用相关审批提示。',
-    actFileTitle: '文件与数据访问 (File Access)',
-    actFileDesc: '访问、上传、下载、读取或写入本地文件与文档的提示。',
-    actLinksTitle: '外部链接与窗口跳转 (External Links)',
-    actLinksDesc: '在会话外部打开链接、跳转网址、新标签页或弹窗的提示。',
-    actCodeTitle: '代码执行与脚本运行 (Code Execution)',
-    actCodeDesc: '运行代码、脚本、Shell 命令或终端操作的相关提示。',
-    actMediaTitle: '麦克风与媒体访问 (Media Permissions)',
-    actMediaDesc: '麦克风、摄像头、音频与其他多媒体权限申请提示。',
-    perSiteRulesTitle: '分网站独立规则',
-    perSiteRulesDesc: '网站专属规则将覆盖全局设置。“始终允许”将在此网站启用自动审批。',
-    addBtn: '添加',
-    proxyTitle: '网络代理配置',
-    proxyHint: '选择网络代理策略。默认开启自适应模式，自动兼容 TUN 虚拟网卡与系统代理，多设备免配置直接联网。',
-    connModeTitle: '连接模式 (Connection Mode)',
-    modeSystemTitle: '自适应系统网络与 TUN 虚拟网卡 (默认推荐)',
-    modeSystemDesc: '自动探测系统全局代理与 Clash/V2Ray/Surge/Sing-box 等 TUN 虚拟网卡网关，开箱即用免配置。',
-    modeCustomTitle: '手动代理覆盖 (指定本地/局域网代理地址)',
-    modeCustomDesc: '强制指定 HTTP / SOCKS5 代理地址与端口（如本机 7897/7890 端口）。',
-    modeDirectTitle: '直接连接 (Direct Connection)',
-    modeDirectDesc: '绕过任何系统代理或 VPN，客户端直接发起网络请求。',
-    modeMihomoTitle: '内置 Mihomo 智能分流 (机场订阅与多账号独立队列)',
-    modeMihomoDesc: '内置轻量 Mihomo 内核托管机场订阅，自动为每个 Muse 账号分配独立端口和故障自动转移节点队列，实现真正物理级出口 IP 隔离。',
-    badgeMihomo: '多账号出口隔离',
-    recommendedBadge: '推荐 · 默认开箱即用',
-    proxyTypeLabel: '代理协议 (Type)',
-    proxyHostLabel: '代理服务器 (Host)',
-    proxyPortLabel: '代理端口 (Port)',
-    proxySaveBtn: '保存并立即生效',
+    layoutCenterDesc: '右上角及右下角悬浮按钮已彻底移除以最大化释放网页可视空间；外观与安全设置均已聚合至左下角 ⚙ 按钮。',
     connectorSecTitle: '第三方连接器与安全授权 (Connectors & OAuth)',
     connCardTitle: 'Google 账号连接与安全风控解除',
     connCardDesc: 'Google 官方安全规范（RFC 8252）禁止在桌面客户端内嵌窗口直接输入密码登录。建议在默认浏览器中登录 muse.ai 绑定 Google 账号，绑定后在客户端按 F5 刷新即可同步。若曾被 Google 风控拦截，可一键重置会话缓存。',
@@ -937,14 +492,8 @@ function applySettingsLocale(loc) {
 
   const tabHotkeysBtn = document.getElementById('tab-hotkeys-btn');
   const tabAppearanceBtn = document.getElementById('tab-appearance-btn');
-  const tabAutoBtn = document.getElementById('tab-auto-btn');
-  const tabProxyBtn = document.getElementById('tab-proxy-btn');
-  const tabMihomoBtn = document.getElementById('tab-mihomo-btn');
   if (tabHotkeysBtn) tabHotkeysBtn.textContent = t.tabHotkeys;
   if (tabAppearanceBtn) tabAppearanceBtn.textContent = t.tabAppearance;
-  if (tabAutoBtn) tabAutoBtn.textContent = t.tabAuto;
-  if (tabProxyBtn) tabProxyBtn.textContent = t.tabProxy;
-  if (tabMihomoBtn && t.tabMihomo) tabMihomoBtn.textContent = t.tabMihomo;
 
   const h2Hotkeys = document.getElementById('h2-hotkeys');
   if (h2Hotkeys) h2Hotkeys.textContent = t.hotkeysTitle;
@@ -963,11 +512,11 @@ function applySettingsLocale(loc) {
   if (secTheme) secTheme.textContent = t.colorThemeTitle;
   const lblDark = document.querySelector('label[for="rad-theme-dark"]');
   if (lblDark) lblDark.textContent = t.darkThemeTitle;
-  const descDark = document.querySelector('#card-theme-dark .theme-mode-desc');
+  const descDark = document.querySelector('#card-theme-dark .mode-desc');
   if (descDark) descDark.textContent = t.darkThemeDesc;
   const lblLight = document.querySelector('label[for="rad-theme-light"]');
   if (lblLight) lblLight.textContent = t.lightThemeTitle;
-  const descLight = document.querySelector('#card-theme-light .theme-mode-desc');
+  const descLight = document.querySelector('#card-theme-light .mode-desc');
   if (descLight) descLight.textContent = t.lightThemeDesc;
   const lblSys = document.getElementById('lbl-theme-system');
   if (lblSys) lblSys.textContent = t.systemThemeTitle;
@@ -987,88 +536,6 @@ function applySettingsLocale(loc) {
   if (txtLayoutTitle) txtLayoutTitle.textContent = t.layoutCenterTitle;
   const txtLayoutSub = document.getElementById('txt-layout-sub');
   if (txtLayoutSub) txtLayoutSub.textContent = t.layoutCenterDesc;
-
-  const h2Auto = document.getElementById('h2-auto');
-  if (h2Auto) h2Auto.textContent = t.autoTitle;
-  const hintAuto = document.getElementById('hint-auto');
-  if (hintAuto) hintAuto.textContent = t.autoHint;
-  const lblAutoMaster = document.getElementById('lbl-auto-master');
-  if (lblAutoMaster) lblAutoMaster.textContent = t.autoMasterTitle;
-  const descAutoMaster = document.getElementById('desc-auto-master');
-  if (descAutoMaster) descAutoMaster.textContent = t.autoMasterDesc;
-  const lblAutoAll = document.getElementById('lbl-auto-allowall');
-  if (lblAutoAll) lblAutoAll.textContent = t.autoAllowAllTitle;
-  const descAutoAll = document.getElementById('desc-auto-allowall');
-  if (descAutoAll) descAutoAll.textContent = t.autoAllowAllDesc;
-  const lblAutoWidget = document.getElementById('lbl-auto-widget');
-  if (lblAutoWidget) lblAutoWidget.textContent = t.autoWidgetTitle;
-  const descAutoWidget = document.getElementById('desc-auto-widget');
-  if (descAutoWidget) descAutoWidget.textContent = t.autoWidgetDesc;
-
-  const secAct = document.getElementById('sec-title-act');
-  if (secAct) secAct.textContent = t.globalActionPermsTitle;
-  const lblActConn = document.getElementById('lbl-act-connectors');
-  if (lblActConn) lblActConn.textContent = t.actConnectorsTitle;
-  const descActConn = document.getElementById('desc-act-connectors');
-  if (descActConn) descActConn.textContent = t.actConnectorsDesc;
-  const lblActFile = document.getElementById('lbl-act-file');
-  if (lblActFile) lblActFile.textContent = t.actFileTitle;
-  const descActFile = document.getElementById('desc-act-file');
-  if (descActFile) descActFile.textContent = t.actFileDesc;
-  const lblActLinks = document.getElementById('lbl-act-links');
-  if (lblActLinks) lblActLinks.textContent = t.actLinksTitle;
-  const descActLinks = document.getElementById('desc-act-links');
-  if (descActLinks) descActLinks.textContent = t.actLinksDesc;
-  const lblActCode = document.getElementById('lbl-act-code');
-  if (lblActCode) lblActCode.textContent = t.actCodeTitle;
-  const descActCode = document.getElementById('desc-act-code');
-  if (descActCode) descActCode.textContent = t.actCodeDesc;
-  const lblActMedia = document.getElementById('lbl-act-media');
-  if (lblActMedia) lblActMedia.textContent = t.actMediaTitle;
-  const descActMedia = document.getElementById('desc-act-media');
-  if (descActMedia) descActMedia.textContent = t.actMediaDesc;
-
-  const secSites = document.getElementById('sec-title-sites');
-  if (secSites) secSites.textContent = t.perSiteRulesTitle;
-  const descSites = document.getElementById('desc-sites-rules');
-  if (descSites) descSites.textContent = t.perSiteRulesDesc;
-  const addBtn = document.getElementById('site-add-btn');
-  if (addBtn) addBtn.textContent = t.addBtn;
-
-  const h2Proxy = document.getElementById('h2-proxy');
-  if (h2Proxy) h2Proxy.textContent = t.proxyTitle;
-  const hintProxy = document.getElementById('hint-proxy');
-  if (hintProxy) hintProxy.textContent = t.proxyHint;
-  const secProxyMode = document.getElementById('sec-title-proxy-mode');
-  if (secProxyMode) secProxyMode.textContent = t.connModeTitle;
-  const lblModeSys = document.getElementById('lbl-mode-system');
-  if (lblModeSys) lblModeSys.textContent = t.modeSystemTitle;
-  const badgeSys = document.getElementById('badge-mode-system');
-  if (badgeSys) badgeSys.textContent = t.recommendedBadge;
-  const descModeSys = document.getElementById('desc-mode-system');
-  if (descModeSys) descModeSys.textContent = t.modeSystemDesc;
-  const lblModeCustom = document.getElementById('lbl-mode-custom');
-  if (lblModeCustom) lblModeCustom.textContent = t.modeCustomTitle;
-  const descModeCustom = document.getElementById('desc-mode-custom');
-  if (descModeCustom) descModeCustom.textContent = t.modeCustomDesc;
-  const lblModeDirect = document.getElementById('lbl-mode-direct');
-  if (lblModeDirect) lblModeDirect.textContent = t.modeDirectTitle;
-  const descModeDirect = document.getElementById('desc-mode-direct');
-  if (descModeDirect) descModeDirect.textContent = t.modeDirectDesc;
-  const lblModeMihomo = document.getElementById('lbl-mode-mihomo');
-  if (lblModeMihomo && t.modeMihomoTitle) lblModeMihomo.textContent = t.modeMihomoTitle;
-  const badgeMihomo = document.getElementById('badge-mode-mihomo');
-  if (badgeMihomo && t.badgeMihomo) badgeMihomo.textContent = t.badgeMihomo;
-  const descModeMihomo = document.getElementById('desc-mode-mihomo');
-  if (descModeMihomo && t.modeMihomoDesc) descModeMihomo.textContent = t.modeMihomoDesc;
-  const lblProxyType = document.getElementById('lbl-proxy-type');
-  if (lblProxyType) lblProxyType.textContent = t.proxyTypeLabel;
-  const lblProxyHost = document.getElementById('lbl-proxy-host');
-  if (lblProxyHost) lblProxyHost.textContent = t.proxyHostLabel;
-  const lblProxyPort = document.getElementById('lbl-proxy-port');
-  if (lblProxyPort) lblProxyPort.textContent = t.proxyPortLabel;
-  const btnSaveProxy = document.getElementById('btn-save-proxy');
-  if (btnSaveProxy) btnSaveProxy.textContent = t.proxySaveBtn;
 
   const tabSecurityBtn = document.getElementById('tab-security-btn');
   if (tabSecurityBtn) tabSecurityBtn.textContent = t.tabSecurity;
@@ -1127,6 +594,28 @@ const api = window.hotkeyAPI;
 let labels = {}, defaults = {};
 let saved = {}, pending = {}, capturing = null;
 
+// Only actions that still have a default binding are shown. Stale bindings
+// or labels for actions removed from the defaults are dropped here, so they
+// are neither rendered nor saved back; a missing binding falls back to its
+// default instead of breaking the row.
+function pruneHotkeys() {
+  const ids = Object.keys(defaults);
+  if (!ids.length) return;
+  labels = Object.fromEntries(ids.filter((id) => id in labels).map((id) => [id, labels[id]]));
+  for (const id of ids) {
+    if (saved[id] == null) saved[id] = defaults[id];
+    if (pending[id] == null) pending[id] = defaults[id];
+  }
+  saved = Object.fromEntries(ids.map((id) => [id, saved[id]]));
+  pending = Object.fromEntries(ids.map((id) => [id, pending[id]]));
+  if (capturing && !ids.includes(capturing)) capturing = null;
+}
+
+function visibleHotkeyIds() {
+  const ids = Object.keys(defaults);
+  return Object.keys(labels).filter((id) => !ids.length || ids.includes(id));
+}
+
 const pretty = (acc) => String(acc || '').replace('CommandOrControl', 'Ctrl');
 
 function comboFromEvent(e) {
@@ -1151,7 +640,7 @@ const MODIFIER_KEYS = ['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'];
 function render() {
   const rows = document.getElementById('rows');
   rows.innerHTML = '';
-  for (const id of Object.keys(labels)) {
+  for (const id of visibleHotkeyIds()) {
     const row = document.createElement('div');
     row.className = 'row';
     const name = document.createElement('span');
@@ -1169,7 +658,7 @@ function render() {
     row.appendChild(btn);
     rows.appendChild(row);
   }
-  const dirty = Object.keys(labels).some((id) => pending[id] !== saved[id]);
+  const dirty = visibleHotkeyIds().some((id) => pending[id] !== saved[id]);
   document.getElementById('save').disabled = !dirty;
 }
 
@@ -1199,7 +688,8 @@ window.addEventListener('keydown', (e) => {
 
 document.getElementById('save').onclick = async () => {
   setMsg('Saving…');
-  const res = await api.set(pending);
+  const payload = Object.fromEntries(visibleHotkeyIds().map((id) => [id, pending[id]]));
+  const res = await api.set(payload);
   if (res && res.ok) {
     saved = { ...pending };
     setMsg('Hotkeys saved.', 'ok');
@@ -1216,217 +706,20 @@ document.getElementById('reset').onclick = () => {
   render();
 };
 
-// --- Automation Settings Page Logic ---
-const autoApi = window.automationAPI;
-let autoState = null;
-
-function renderAutomationUI() {
-  if (!autoState) return;
-  document.getElementById('chk-auto-master').checked = !!autoState.enabled;
-  document.getElementById('chk-auto-allowall').checked = !!autoState.autoAllowAll;
-  document.getElementById('chk-auto-widget').checked = !!autoState.showOnScreenWidget;
-
-  const acts = autoState.actions || {};
-  document.getElementById('chk-act-connectors').checked = !!acts.connectors;
-  document.getElementById('chk-act-file').checked = !!acts.file_access;
-  document.getElementById('chk-act-links').checked = !!acts.external_links;
-  document.getElementById('chk-act-code').checked = !!acts.code_execution;
-  document.getElementById('chk-act-media').checked = !!acts.media_permissions;
-
-  const sitesList = document.getElementById('site-rules-list');
-  sitesList.innerHTML = '';
-  const sites = autoState.sites || {};
-  const entries = Object.keys(sites);
-
-  if (!entries.length) {
-    sitesList.innerHTML = '<div style="font-size:12px; color:#8a909d;">No per-site overrides configured.</div>';
-  } else {
-    for (const host of entries) {
-      const allowed = sites[host];
-      const div = document.createElement('div');
-      div.className = 'site-item';
-      const rules = autoState.siteActions?.[host] || {};
-      const actionDefs = [
-        ['connectors', 'Connectors'],
-        ['file_access', 'Files'],
-        ['external_links', 'Links'],
-        ['code_execution', 'Code'],
-        ['media_permissions', 'Media']
-      ];
-      // 用 DOM API 构建且 host 一律走 textContent (v1.5.14): 此前 host 未转义
-      // 拼进 innerHTML, 是「站点键入库 -> 设置页执行」的存储型 XSS 链一环。
-      const body = document.createElement('div');
-      body.style.flex = '1';
-      const head = document.createElement('div');
-      head.style.cssText = 'display:flex; align-items:center; gap:8px;';
-      const strong = document.createElement('strong');
-      strong.textContent = host;
-      const master = document.createElement('input');
-      master.type = 'checkbox';
-      master.className = 'toggle-switch site-master';
-      master.title = 'Always allow on this website';
-      master.checked = !!allowed;
-      head.appendChild(strong);
-      head.appendChild(master);
-      const acts = document.createElement('div');
-      acts.style.cssText = 'display:flex; flex-wrap:wrap; gap:7px 10px; margin-top:6px;';
-      for (const [key, label] of actionDefs) {
-        const lab = document.createElement('label');
-        lab.style.cssText = 'display:flex; align-items:center; gap:4px; color:#b9bfcc; font-size:11px;';
-        const inp = document.createElement('input');
-        inp.type = 'checkbox';
-        inp.dataset.action = key;
-        inp.checked = rules[key] !== undefined ? !!rules[key] : !!(autoState.actions && autoState.actions[key]);
-        lab.appendChild(inp);
-        lab.appendChild(document.createTextNode(' ' + label));
-        acts.appendChild(lab);
-      }
-      body.appendChild(head);
-      body.appendChild(acts);
-      const delBtnEl = document.createElement('button');
-      delBtnEl.className = 'site-delete';
-      delBtnEl.style.cssText = 'background:none; border:none; color:#ff9a9a; cursor:pointer; font-size:13px;';
-      delBtnEl.textContent = '✕';
-      div.appendChild(body);
-      div.appendChild(delBtnEl);
-      const chk = div.querySelector('.site-master');
-      chk.onchange = (e) => {
-        const checked = e.target.checked;
-        updateAutomation(
-          () => autoApi.toggleSite(host, checked),
-          (s) => { s.sites = { ...(s.sites || {}), [host]: checked }; }
-        );
-      };
-      div.querySelectorAll('input[data-action]').forEach((actionChk) => {
-        actionChk.onchange = (e) => {
-          const key = e.target.dataset.action;
-          const checked = e.target.checked;
-          updateAutomation(
-            () => autoApi.setSiteAction(host, key, checked),
-            (s) => {
-              s.siteActions = { ...(s.siteActions || {}), [host]: { ...(s.siteActions?.[host] || {}), [key]: checked } };
-            }
-          );
-        };
-      });
-      const delBtn = div.querySelector('.site-delete');
-      delBtn.onclick = () => {
-        updateAutomation(
-          () => {
-            const sites = { ...(autoState?.sites || {}) };
-            const siteActions = { ...(autoState?.siteActions || {}) };
-            delete sites[host];
-            delete siteActions[host];
-            return autoApi.set({ sites, siteActions });
-          },
-          (s) => {
-            s.sites = { ...(s.sites || {}) };
-            s.siteActions = { ...(s.siteActions || {}) };
-            delete s.sites[host];
-            delete s.siteActions[host];
-          }
-        );
-      };
-      sitesList.appendChild(div);
-    }
-  }
-}
-
-let autoRefreshVersion = 0;
-let autoWriteQueue = Promise.resolve();
-
-async function refreshAutoState() {
-  if (!autoApi) return;
-  const version = ++autoRefreshVersion;
-  try {
-    const latest = await autoApi.get();
-    // Ignore an older read that finished after a newer refresh/write.
-    if (version !== autoRefreshVersion) return;
-    autoState = latest;
-    renderAutomationUI();
-  } catch (err) {
-    console.error(err);
-  }
-}
-
-function updateAutomation(write, optimisticUpdate) {
-  if (!autoApi) return Promise.resolve();
-  if (autoState && optimisticUpdate) {
-    optimisticUpdate(autoState);
-    renderAutomationUI();
-  }
-  // Serialize writes so rapid checkbox clicks cannot overwrite each other
-  // with stale state returned by an earlier request.
-  autoWriteQueue = autoWriteQueue.then(async () => {
-    const result = await write();
-    if (result && result.ok === false) throw new Error(result.error || 'Automation setting was rejected');
-    await refreshAutoState();
-  }).catch((err) => {
-    console.error('Could not save automation setting:', err);
-    refreshAutoState();
-  });
-  return autoWriteQueue;
-}
-
-// Bind automation controls
-document.getElementById('chk-auto-master').onchange = (e) => {
-  const checked = e.target.checked;
-  updateAutomation(() => autoApi.set({ enabled: checked }), (s) => { s.enabled = checked; });
-};
-document.getElementById('chk-auto-allowall').onchange = (e) => {
-  const checked = e.target.checked;
-  updateAutomation(() => autoApi.set({ autoAllowAll: checked }), (s) => { s.autoAllowAll = checked; });
-};
-document.getElementById('chk-auto-widget').onchange = (e) => {
-  const checked = e.target.checked;
-  updateAutomation(() => autoApi.set({ showOnScreenWidget: checked }), (s) => { s.showOnScreenWidget = checked; });
-};
-
-for (const [id, key] of [
-  ['chk-act-connectors', 'connectors'],
-  ['chk-act-file', 'file_access'],
-  ['chk-act-links', 'external_links'],
-  ['chk-act-code', 'code_execution'],
-  ['chk-act-media', 'media_permissions'],
-]) {
-  document.getElementById(id).onchange = (e) => {
-    const checked = e.target.checked;
-    updateAutomation(
-      () => autoApi.setAction(key, checked),
-      (s) => { s.actions = { ...(s.actions || {}), [key]: checked }; }
-    );
-  };
-}
-
-document.getElementById('site-add-btn').onclick = () => {
-  const input = document.getElementById('site-add-input');
-  const val = (input.value || '').trim().toLowerCase();
-  if (!val) return;
-  updateAutomation(
-    () => autoApi.toggleSite(val, true),
-    (s) => { s.sites = { ...(s.sites || {}), [val]: true }; }
-  ).then(() => { input.value = ''; });
-};
-
 // Tabs
 const tabHotkeysBtn = document.getElementById('tab-hotkeys-btn');
 const tabAppearanceBtn = document.getElementById('tab-appearance-btn');
-const tabAutoBtn = document.getElementById('tab-auto-btn');
-const tabProxyBtn = document.getElementById('tab-proxy-btn');
-const tabMihomoBtn = document.getElementById('tab-mihomo-btn');
 const tabSecurityBtn = document.getElementById('tab-security-btn');
 const tabHotkeys = document.getElementById('tab-hotkeys');
 const tabAppearance = document.getElementById('tab-appearance');
-const tabAuto = document.getElementById('tab-auto');
-const tabProxy = document.getElementById('tab-proxy');
-const tabMihomo = document.getElementById('tab-mihomo');
 const tabSecurity = document.getElementById('tab-security');
 
 function selectTab(btn, content) {
-  [tabHotkeysBtn, tabAppearanceBtn, tabAutoBtn, tabProxyBtn, tabMihomoBtn, tabSecurityBtn].forEach(b => b && b.classList.remove('active'));
-  [tabHotkeys, tabAppearance, tabAuto, tabProxy, tabMihomo, tabSecurity].forEach(c => c && c.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  if (content) content.classList.add('active');
+  if (!btn || !content) { btn = tabHotkeysBtn; content = tabHotkeys; }
+  [tabHotkeysBtn, tabAppearanceBtn, tabSecurityBtn].forEach(b => b && b.classList.remove('active'));
+  [tabHotkeys, tabAppearance, tabSecurity].forEach(c => c && c.classList.remove('active'));
+  btn.classList.add('active');
+  content.classList.add('active');
 }
 
 tabHotkeysBtn.onclick = () => selectTab(tabHotkeysBtn, tabHotkeys);
@@ -1434,25 +727,22 @@ tabAppearanceBtn.onclick = () => {
   selectTab(tabAppearanceBtn, tabAppearance);
   loadThemeAndUI();
 };
-tabAutoBtn.onclick = () => {
-  selectTab(tabAutoBtn, tabAuto);
-  refreshAutoState();
-};
-tabProxyBtn.onclick = () => {
-  selectTab(tabProxyBtn, tabProxy);
-  loadProxySettings();
-};
-if (tabMihomoBtn) {
-  tabMihomoBtn.onclick = () => {
-    selectTab(tabMihomoBtn, tabMihomo);
-    loadMihomoTabState();
-  };
-}
 if (tabSecurityBtn) {
   tabSecurityBtn.onclick = () => {
     selectTab(tabSecurityBtn, tabSecurity);
     refreshLockState();
   };
+}
+
+// Only the three tabs above exist. Any other tab id (e.g. one sent by an
+// older build or a stale deep link) falls back to the Hotkeys tab.
+function showSettingsTab(tabId) {
+  const btn = {
+    'tab-hotkeys': tabHotkeysBtn, 'hotkeys': tabHotkeysBtn,
+    'tab-appearance': tabAppearanceBtn, 'appearance': tabAppearanceBtn,
+    'tab-security': tabSecurityBtn, 'security': tabSecurityBtn,
+  }[tabId] || tabHotkeysBtn;
+  if (btn) btn.click();
 }
 
 // --- Appearance & UI Settings Logic ---
@@ -1554,6 +844,7 @@ async function selectLocale(loc) {
     const data = await api.get();
     if (data && data.labels) {
       labels = data.labels || {};
+      pruneHotkeys();
       render();
     }
   } catch (e) {}
@@ -1622,1090 +913,6 @@ if (uiApi && uiApi.onChanged) {
   });
 }
 
-const proxyApi = window.proxyAPI;
-const mihomoApi = window.mihomoAPI;
-const customPanel = document.getElementById('custom-proxy-panel');
-const quickMihomoPanel = document.getElementById('mihomo-quick-switch-panel');
-const cardSystem = document.getElementById('card-mode-system');
-const cardCustom = document.getElementById('card-mode-custom');
-const cardMihomo = document.getElementById('card-mode-mihomo');
-const cardDirect = document.getElementById('card-mode-direct');
-const radSystem = document.getElementById('rad-mode-system');
-const radCustom = document.getElementById('rad-mode-custom');
-const radMihomo = document.getElementById('rad-mode-mihomo');
-const radDirect = document.getElementById('rad-mode-direct');
-
-const btnGotoMihomo = document.getElementById('btn-goto-mihomo-tab');
-if (btnGotoMihomo) {
-  btnGotoMihomo.onclick = () => {
-    if (tabMihomoBtn) tabMihomoBtn.click();
-  };
-}
-
-function updateModeUI(mode) {
-  [cardSystem, cardCustom, cardMihomo, cardDirect].forEach(c => c && c.classList.remove('selected'));
-  if (customPanel) customPanel.style.display = 'none';
-  if (quickMihomoPanel) quickMihomoPanel.style.display = 'none';
-
-  if (mode === 'custom') {
-    cardCustom.classList.add('selected');
-    radCustom.checked = true;
-    if (customPanel) customPanel.style.display = 'block';
-  } else if (mode === 'mihomo') {
-    cardMihomo.classList.add('selected');
-    radMihomo.checked = true;
-    if (quickMihomoPanel) quickMihomoPanel.style.display = 'flex';
-  } else if (mode === 'direct') {
-    cardDirect.classList.add('selected');
-    radDirect.checked = true;
-  } else {
-    cardSystem.classList.add('selected');
-    radSystem.checked = true;
-  }
-}
-
-cardSystem.onclick = () => updateModeUI('system');
-cardCustom.onclick = (e) => {
-  if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'A') {
-    updateModeUI('custom');
-  } else {
-    cardCustom.classList.add('selected');
-    radCustom.checked = true;
-  }
-};
-cardMihomo.onclick = (e) => {
-  if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') {
-    updateModeUI('mihomo');
-  } else {
-    cardMihomo.classList.add('selected');
-    radMihomo.checked = true;
-  }
-};
-cardDirect.onclick = () => updateModeUI('direct');
-
-radSystem.onchange = () => updateModeUI('system');
-radCustom.onchange = () => updateModeUI('custom');
-radMihomo.onchange = () => updateModeUI('mihomo');
-radDirect.onchange = () => updateModeUI('direct');
-
-document.getElementById('link-fill-clash').onclick = (e) => {
-  e.preventDefault();
-  document.getElementById('sel-proxy-type').value = 'http';
-  document.getElementById('txt-proxy-host').value = '127.0.0.1';
-  document.getElementById('txt-proxy-port').value = '7897';
-};
-
-let currentMihomoSources = [];
-let currentMihomoNodes = [];
-let currentMihomoProfiles = [];
-let currentPortMap = {};
-let currentMihomoConfig = null;
-const nodeDelays = {};
-let nodeSearchKeyword = '';
-let nodeSortOrder = 'default';
-let activeEditingProfile = null;
-
-function escapeHtml(str) {
-  if (typeof str !== 'string') return '';
-  return str.replace(/[&<>"']/g, m => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[m]);
-}
-
-function getCountryFlag(name) {
-  if (!name) return '🌐';
-  const n = String(name).toUpperCase();
-  if (n.includes('香港') || n.includes('HK') || n.includes('HONG KONG')) return '🇭🇰';
-  if (n.includes('台湾') || n.includes('TW') || n.includes('TAIWAN')) return '🇨🇳';
-  if (n.includes('日本') || n.includes('JP') || n.includes('JAPAN')) return '🇯🇵';
-  if (n.includes('美国') || n.includes('US') || n.includes('UNITED STATES')) return '🇺🇸';
-  if (n.includes('新加坡') || n.includes('SG') || n.includes('SINGAPORE')) return '🇸🇬';
-  if (n.includes('韩国') || n.includes('KR') || n.includes('KOREA')) return '🇰🇷';
-  if (n.includes('英国') || n.includes('UK') || n.includes('GB') || n.includes('BRITAIN')) return '🇬🇧';
-  if (n.includes('德国') || n.includes('DE') || n.includes('GERMANY')) return '🇩🇪';
-  if (n.includes('法国') || n.includes('FR') || n.includes('FRANCE')) return '🇫🇷';
-  if (n.includes('加拿大') || n.includes('CA') || n.includes('CANADA')) return '🇨🇦';
-  if (n.includes('澳大利亚') || n.includes('AU') || n.includes('AUSTRALIA')) return '🇦🇺';
-  if (n.includes('直连') || n.includes('DIRECT')) return '⚡';
-  return '🌐';
-}
-
-// ---- Tab Mihomo: 1. 内核运行控制 ----
-const btnTabCoreStart = document.getElementById('btn-tab-mihomo-start');
-const btnTabCoreStop = document.getElementById('btn-tab-mihomo-stop');
-const btnTabCoreRestart = document.getElementById('btn-tab-mihomo-restart');
-const btnTabChooseBin = document.getElementById('btn-tab-mihomo-choose-bin');
-
-if (btnTabCoreStart) {
-  btnTabCoreStart.onclick = async () => {
-    btnTabCoreStart.disabled = true;
-    const msgEl = document.getElementById('tab-mihomo-core-msg');
-    if (msgEl) {
-      msgEl.style.color = '#7aa2ff';
-      msgEl.textContent = '正在启动 Mihomo 内核...';
-    }
-    try {
-      const res = mihomoApi.startKernel ? await mihomoApi.startKernel() : await mihomoApi.setConfig({ enabled: true });
-      if (res && res.ok) {
-        if (msgEl) {
-          msgEl.style.color = '#7ee2a8';
-          msgEl.textContent = 'Mihomo 内核已启动，各账号出口已就绪。';
-        }
-      } else {
-        if (msgEl) {
-          msgEl.style.color = '#ff9a9a';
-          msgEl.textContent = '启动失败: ' + ((res && res.error) || '未知错误');
-        }
-      }
-      await loadMihomoTabState();
-    } catch (err) {
-      if (msgEl) {
-        msgEl.style.color = '#ff9a9a';
-        msgEl.textContent = '启动出错: ' + err.message;
-      }
-    } finally {
-      btnTabCoreStart.disabled = false;
-    }
-  };
-}
-
-if (btnTabCoreStop) {
-  btnTabCoreStop.onclick = async () => {
-    btnTabCoreStop.disabled = true;
-    const msgEl = document.getElementById('tab-mihomo-core-msg');
-    if (msgEl) {
-      msgEl.style.color = '#7aa2ff';
-      msgEl.textContent = '正在停止 Mihomo 内核...';
-    }
-    try {
-      const res = mihomoApi.stopKernel ? await mihomoApi.stopKernel() : await mihomoApi.setConfig({ enabled: false });
-      if (res && res.ok) {
-        if (msgEl) {
-          msgEl.style.color = '#cfd3dc';
-          msgEl.textContent = 'Mihomo 内核已停止。';
-        }
-      } else {
-        if (msgEl) {
-          msgEl.style.color = '#ff9a9a';
-          msgEl.textContent = '停止失败: ' + ((res && res.error) || '未知错误');
-        }
-      }
-      await loadMihomoTabState();
-    } catch (err) {
-      if (msgEl) {
-        msgEl.style.color = '#ff9a9a';
-        msgEl.textContent = '停止出错: ' + err.message;
-      }
-    } finally {
-      btnTabCoreStop.disabled = false;
-    }
-  };
-}
-
-if (btnTabCoreRestart) {
-  btnTabCoreRestart.onclick = async () => {
-    btnTabCoreRestart.disabled = true;
-    const msgEl = document.getElementById('tab-mihomo-core-msg');
-    if (msgEl) {
-      msgEl.style.color = '#7aa2ff';
-      msgEl.textContent = '正在重启 Mihomo 内核并重载最新节点配置...';
-    }
-    try {
-      const res = await mihomoApi.restartKernel();
-      if (res && res.ok) {
-        if (msgEl) {
-          msgEl.style.color = '#7ee2a8';
-          msgEl.textContent = 'Mihomo 内核已成功重启并生效！';
-        }
-      } else {
-        if (msgEl) {
-          msgEl.style.color = '#ff9a9a';
-          msgEl.textContent = '重启失败: ' + ((res && res.error) || '未知错误');
-        }
-      }
-      await loadMihomoTabState();
-    } catch (err) {
-      if (msgEl) {
-        msgEl.style.color = '#ff9a9a';
-        msgEl.textContent = '重启出错: ' + err.message;
-      }
-    } finally {
-      btnTabCoreRestart.disabled = false;
-    }
-  };
-}
-
-if (btnTabChooseBin) {
-  btnTabChooseBin.onclick = async () => {
-    if (!mihomoApi || !mihomoApi.chooseCustomBin) return;
-    const res = await mihomoApi.chooseCustomBin();
-    if (res && res.ok) {
-      const msgEl = document.getElementById('tab-mihomo-core-msg');
-      if (msgEl) {
-        msgEl.style.color = '#7ee2a8';
-        msgEl.textContent = '已指定内核: ' + res.filePath;
-      }
-      await loadMihomoTabState();
-    }
-  };
-}
-
-// ---- Tab Mihomo: 2. 多配置源管理 (订阅与本地导入) ----
-const btnTabShowAddUrl = document.getElementById('btn-tab-show-add-url');
-const formTabAddUrl = document.getElementById('form-tab-add-url-container');
-const btnTabCancelAddUrl = document.getElementById('btn-tab-cancel-add-url');
-const btnTabConfirmAddUrl = document.getElementById('btn-tab-confirm-add-url');
-const btnTabImportYaml = document.getElementById('btn-tab-import-local-yaml');
-const btnTabSyncAllSources = document.getElementById('btn-tab-sync-all-sources');
-
-if (btnTabShowAddUrl && formTabAddUrl) {
-  btnTabShowAddUrl.onclick = () => {
-    formTabAddUrl.style.display = formTabAddUrl.style.display === 'none' ? 'block' : 'none';
-    if (formTabAddUrl.style.display === 'block') {
-      document.getElementById('txt-tab-new-source-url')?.focus();
-    }
-  };
-}
-
-if (btnTabCancelAddUrl && formTabAddUrl) {
-  btnTabCancelAddUrl.onclick = () => {
-    formTabAddUrl.style.display = 'none';
-    const nameInp = document.getElementById('txt-tab-new-source-name');
-    const urlInp = document.getElementById('txt-tab-new-source-url');
-    if (nameInp) nameInp.value = '';
-    if (urlInp) urlInp.value = '';
-  };
-}
-
-if (btnTabConfirmAddUrl) {
-  btnTabConfirmAddUrl.onclick = async () => {
-    const nameInp = document.getElementById('txt-tab-new-source-name');
-    const urlInp = document.getElementById('txt-tab-new-source-url');
-    const statusEl = document.getElementById('tab-mihomo-sources-status');
-    const url = (urlInp?.value || '').trim();
-    const name = (nameInp?.value || '').trim();
-
-    if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
-      if (statusEl) {
-        statusEl.style.color = '#ff9a9a';
-        statusEl.textContent = '请输入以 http:// 或 https:// 开头的有效订阅链接';
-      }
-      return;
-    }
-
-    btnTabConfirmAddUrl.disabled = true;
-    btnTabConfirmAddUrl.textContent = '添加拉取中...';
-    if (statusEl) {
-      statusEl.style.color = '#7aa2ff';
-      statusEl.textContent = '正在下载并解析机场订阅节点...';
-    }
-
-    try {
-      const res = await mihomoApi.addSource({
-        type: 'url',
-        name: name || '机场订阅',
-        target: url
-      });
-      if (res && res.ok) {
-        if (statusEl) {
-          statusEl.style.color = '#7ee2a8';
-          statusEl.textContent = '成功添加订阅 [' + res.source.name + ']！获取到 ' + res.source.nodeCount + ' 个节点，总计 ' + res.totalNodes + ' 节点';
-        }
-        if (formTabAddUrl) formTabAddUrl.style.display = 'none';
-        if (nameInp) nameInp.value = '';
-        if (urlInp) urlInp.value = '';
-        await loadMihomoTabState();
-      } else {
-        if (statusEl) {
-          statusEl.style.color = '#ff9a9a';
-          statusEl.textContent = '添加失败: ' + ((res && res.error) || '解析订阅失败');
-        }
-      }
-    } catch (err) {
-      if (statusEl) {
-        statusEl.style.color = '#ff9a9a';
-        statusEl.textContent = '添加出错: ' + err.message;
-      }
-    } finally {
-      btnTabConfirmAddUrl.disabled = false;
-      btnTabConfirmAddUrl.textContent = '确认添加';
-    }
-  };
-}
-
-if (btnTabImportYaml) {
-  btnTabImportYaml.onclick = async () => {
-    const statusEl = document.getElementById('tab-mihomo-sources-status');
-    try {
-      const pickRes = await mihomoApi.chooseLocalYaml();
-      if (!pickRes || pickRes.canceled || !pickRes.filePath) return;
-
-      btnTabImportYaml.disabled = true;
-      if (statusEl) {
-        statusEl.style.color = '#7aa2ff';
-        statusEl.textContent = '正在读取本地 YAML 文件: ' + pickRes.filePath + '...';
-      }
-
-      const res = await mihomoApi.addSource({
-        type: 'file',
-        name: pickRes.defaultName,
-        target: pickRes.filePath
-      });
-
-      if (res && res.ok) {
-        if (statusEl) {
-          statusEl.style.color = '#7ee2a8';
-          statusEl.textContent = '成功导入本地 YAML [' + res.source.name + ']，解析到 ' + res.source.nodeCount + ' 个节点！';
-        }
-        await loadMihomoTabState();
-      } else {
-        if (statusEl) {
-          statusEl.style.color = '#ff9a9a';
-          statusEl.textContent = '导入失败: ' + ((res && res.error) || '未能解析出有效代理节点');
-        }
-      }
-    } catch (err) {
-      if (statusEl) {
-        statusEl.style.color = '#ff9a9a';
-        statusEl.textContent = '导入出错: ' + err.message;
-      }
-    } finally {
-      btnTabImportYaml.disabled = false;
-    }
-  };
-}
-
-if (btnTabSyncAllSources) {
-  btnTabSyncAllSources.onclick = async () => {
-    const statusEl = document.getElementById('tab-mihomo-sources-status');
-    btnTabSyncAllSources.disabled = true;
-    btnTabSyncAllSources.textContent = '同步中...';
-    if (statusEl) {
-      statusEl.style.color = '#7aa2ff';
-      statusEl.textContent = '正在并发同步所有已启用的订阅与本地文件...';
-    }
-    try {
-      const res = await mihomoApi.syncAllSources();
-      if (res && res.ok) {
-        if (statusEl) {
-          statusEl.style.color = '#7ee2a8';
-          statusEl.textContent = '全部同步完成！成功更新 ' + res.successCount + ' 个源，合并有效节点: ' + res.totalNodes;
-        }
-        await loadMihomoTabState();
-      } else {
-        if (statusEl) {
-          statusEl.style.color = '#ff9a9a';
-          statusEl.textContent = '同步出错: ' + ((res && res.error) || '部分源更新失败');
-        }
-      }
-    } catch (err) {
-      if (statusEl) {
-        statusEl.style.color = '#ff9a9a';
-        statusEl.textContent = '同步出错: ' + err.message;
-      }
-    } finally {
-      btnTabSyncAllSources.disabled = false;
-      btnTabSyncAllSources.textContent = '🔄 全部同步';
-    }
-  };
-}
-
-function renderTabMihomoSources(sources) {
-  currentMihomoSources = Array.isArray(sources) ? sources : [];
-  const container = document.getElementById('tab-mihomo-sources-container');
-  const summaryEl = document.getElementById('tab-sources-summary');
-  const activeCount = currentMihomoSources.filter(s => s && s.enabled).length;
-  if (summaryEl) {
-    summaryEl.textContent = '已启用 ' + activeCount + '/' + currentMihomoSources.length + ' 个源 · 合并有效节点 ' + currentMihomoNodes.length + ' 个';
-  }
-  if (!container) return;
-  container.innerHTML = '';
-
-  if (currentMihomoSources.length === 0) {
-    container.innerHTML = '<div style="color:#8a909d;font-size:11.5px;text-align:center;padding:16px 8px;border:1px dashed #2d323e;border-radius:6px;">暂无代理配置源，请点击上方按钮添加订阅链接或导入本地 YAML 节点文件</div>';
-    return;
-  }
-
-  currentMihomoSources.forEach((src) => {
-    const card = document.createElement('div');
-    card.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:#16181d; border:1px solid #2d323e; border-radius:6px; padding:7px 10px; gap:8px;';
-
-    const left = document.createElement('div');
-    left.style.cssText = 'display:flex; align-items:center; gap:8px; min-width:0; flex:1;';
-
-    const chk = document.createElement('input');
-    chk.type = 'checkbox';
-    chk.className = 'toggle-switch';
-    chk.checked = !!src.enabled;
-    chk.title = src.enabled ? '已启用 (点击禁用)' : '已禁用 (点击启用)';
-    chk.onchange = async () => {
-      const statusEl = document.getElementById('tab-mihomo-sources-status');
-      chk.disabled = true;
-      try {
-        if (statusEl) {
-          statusEl.style.color = '#7aa2ff';
-          statusEl.textContent = '正在' + (chk.checked ? '启用' : '禁用') + '源 [' + src.name + '] 并重新合并节点...';
-        }
-        const res = await mihomoApi.updateSource({ id: src.id, enabled: chk.checked });
-        if (res && res.ok) {
-          if (statusEl) {
-            statusEl.style.color = '#7ee2a8';
-            statusEl.textContent = '源 [' + src.name + '] 状态已更新，当前合并总节点: ' + res.totalNodes;
-          }
-          await loadMihomoTabState();
-        } else {
-          chk.checked = !chk.checked;
-          if (statusEl) {
-            statusEl.style.color = '#ff9a9a';
-            statusEl.textContent = '更新失败: ' + ((res && res.error) || '未知错误');
-          }
-        }
-      } catch (err) {
-        chk.checked = !chk.checked;
-        if (statusEl) {
-          statusEl.style.color = '#ff9a9a';
-          statusEl.textContent = '更新出错: ' + err.message;
-        }
-      } finally {
-        chk.disabled = false;
-      }
-    };
-
-    const typeBadge = document.createElement('span');
-    typeBadge.style.cssText = src.type === 'file'
-      ? 'font-size:10px; padding:1px 5px; border-radius:3px; font-weight:600; background:rgba(234,179,8,0.15); color:#fbbf24; border:1px solid rgba(234,179,8,0.3); flex-shrink:0;'
-      : 'font-size:10px; padding:1px 5px; border-radius:3px; font-weight:600; background:rgba(99,102,241,0.15); color:#818cf8; border:1px solid rgba(99,102,241,0.3); flex-shrink:0;';
-    typeBadge.textContent = src.type === 'file' ? '本地 YAML' : '远程订阅';
-
-    const infoWrap = document.createElement('div');
-    infoWrap.style.cssText = 'min-width:0; flex:1;';
-
-    const titleRow = document.createElement('div');
-    titleRow.style.cssText = 'display:flex; align-items:center; gap:6px;';
-
-    const nameSpan = document.createElement('span');
-    nameSpan.style.cssText = 'font-size:12px; font-weight:600; color:#e8eaf0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;';
-    nameSpan.textContent = src.name || '未命名源';
-    nameSpan.title = src.name || '';
-
-    const countSpan = document.createElement('span');
-    countSpan.style.cssText = 'font-size:10.5px; color:#8a909d;';
-    countSpan.textContent = '(' + (src.nodeCount || 0) + ' 节点)';
-
-    titleRow.appendChild(nameSpan);
-    titleRow.appendChild(countSpan);
-
-    const descRow = document.createElement('div');
-    descRow.style.cssText = 'font-size:10.5px; color:#6b7280; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:280px;';
-    descRow.textContent = src.target || '';
-    descRow.title = src.target || '';
-
-    infoWrap.appendChild(titleRow);
-    infoWrap.appendChild(descRow);
-
-    left.appendChild(chk);
-    left.appendChild(typeBadge);
-    left.appendChild(infoWrap);
-
-    const right = document.createElement('div');
-    right.style.cssText = 'display:flex; align-items:center; gap:4px; flex-shrink:0;';
-
-    const syncBtn = document.createElement('button');
-    syncBtn.type = 'button';
-    syncBtn.className = 'action';
-    syncBtn.style.cssText = 'padding:2px 7px; font-size:11px;';
-    syncBtn.textContent = src.type === 'file' ? '重新载入' : '同步';
-    syncBtn.title = src.type === 'file' ? '重新读取本地 YAML 节点' : '拉取并更新此订阅节点';
-    syncBtn.onclick = async () => {
-      const statusEl = document.getElementById('tab-mihomo-sources-status');
-      syncBtn.disabled = true;
-      syncBtn.textContent = '...';
-      if (statusEl) {
-        statusEl.style.color = '#7aa2ff';
-        statusEl.textContent = '正在同步更新 [' + src.name + ']...';
-      }
-      try {
-        const res = await mihomoApi.syncSource(src.id);
-        if (res && res.ok) {
-          if (statusEl) {
-            statusEl.style.color = '#7ee2a8';
-            statusEl.textContent = '[' + src.name + '] 同步成功！解析到 ' + res.nodeCount + ' 个节点，合并总计: ' + res.totalNodes;
-          }
-          await loadMihomoTabState();
-        } else {
-          if (statusEl) {
-            statusEl.style.color = '#ff9a9a';
-            statusEl.textContent = '[' + src.name + '] 同步失败: ' + ((res && res.error) || '未知错误');
-          }
-        }
-      } catch (err) {
-        if (statusEl) {
-          statusEl.style.color = '#ff9a9a';
-          statusEl.textContent = '同步出错: ' + err.message;
-        }
-      } finally {
-        syncBtn.disabled = false;
-        syncBtn.textContent = src.type === 'file' ? '重新载入' : '同步';
-      }
-    };
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'action';
-    delBtn.style.cssText = 'padding:2px 6px; font-size:11px; color:#ff9a9a; border-color:rgba(255,154,154,0.2);';
-    delBtn.textContent = '✕';
-    delBtn.title = '删除此源';
-    delBtn.onclick = async () => {
-      if (!confirm('确定要移除配置源 "' + src.name + '" 吗？')) return;
-      delBtn.disabled = true;
-      const statusEl = document.getElementById('tab-mihomo-sources-status');
-      try {
-        const res = await mihomoApi.removeSource(src.id);
-        if (res && res.ok) {
-          if (statusEl) {
-            statusEl.style.color = '#7ee2a8';
-            statusEl.textContent = '已删除配置源 [' + src.name + ']，当前剩余节点: ' + res.totalNodes;
-          }
-          await loadMihomoTabState();
-        } else {
-          if (statusEl) {
-            statusEl.style.color = '#ff9a9a';
-            statusEl.textContent = '删除失败: ' + ((res && res.error) || '未知错误');
-          }
-        }
-      } catch (err) {
-        if (statusEl) {
-          statusEl.style.color = '#ff9a9a';
-          statusEl.textContent = '删除出错: ' + err.message;
-        }
-      } finally {
-        delBtn.disabled = false;
-      }
-    };
-
-    right.appendChild(syncBtn);
-    right.appendChild(delBtn);
-
-    card.appendChild(left);
-    card.appendChild(right);
-    container.appendChild(card);
-  });
-}
-
-// ---- Tab Mihomo: 3. Proxy 分组与各账号专属出口 ----
-function renderTabMihomoAccounts(profiles, portMap, allNodes) {
-  currentMihomoProfiles = Array.isArray(profiles) ? profiles : [];
-  currentPortMap = portMap || {};
-  const container = document.getElementById('tab-mihomo-accounts-container');
-  if (!container) return;
-  container.innerHTML = '';
-
-  if (currentMihomoProfiles.length === 0) {
-    container.innerHTML = '<div style="color:#8a909d;font-size:11.5px;text-align:center;padding:12px;">暂无账号数据</div>';
-    return;
-  }
-
-  currentMihomoProfiles.forEach((prof) => {
-    const card = document.createElement('div');
-    card.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:#16181d; border:1px solid #2d323e; border-radius:6px; padding:7px 10px; gap:8px;';
-
-    const left = document.createElement('div');
-    left.style.cssText = 'min-width:0; flex:1;';
-
-    const topRow = document.createElement('div');
-    topRow.style.cssText = 'display:flex; align-items:center; gap:6px;';
-
-    const nameSpan = document.createElement('span');
-    nameSpan.style.cssText = 'font-size:12px; font-weight:600; color:#e8eaf0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;';
-    nameSpan.textContent = prof.name || prof.id;
-
-    const port = currentPortMap[prof.id];
-    const portBadge = document.createElement('span');
-    portBadge.style.cssText = 'font-family:Consolas, monospace; font-size:11px; font-weight:600; padding:1px 6px; border-radius:3px; background:rgba(126,226,168,0.15); color:#7ee2a8; border:1px solid rgba(126,226,168,0.3);';
-    portBadge.textContent = port ? ':' + port : '端口未就绪';
-
-    const stratBadge = document.createElement('span');
-    stratBadge.style.cssText = 'font-size:10px; padding:1px 5px; border-radius:3px; background:#23262e; color:#94a3b8; border:1px solid #3a3f4b;';
-    stratBadge.textContent = prof.proxyStrategy || 'fallback';
-
-    topRow.appendChild(nameSpan);
-    topRow.appendChild(portBadge);
-    topRow.appendChild(stratBadge);
-
-    const descRow = document.createElement('div');
-    descRow.style.cssText = 'font-size:11px; color:#8a909d; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-    const queueLen = Array.isArray(prof.proxyQueue) ? prof.proxyQueue.length : 0;
-    if (queueLen > 0) {
-      descRow.textContent = '专属节点队列: ' + queueLen + ' 个节点 · 优先: ' + prof.proxyQueue[0];
-    } else {
-      descRow.textContent = '默认策略队列: 全部 ' + allNodes.length + ' 个可用节点轮转';
-    }
-
-    left.appendChild(topRow);
-    left.appendChild(descRow);
-
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'action';
-    editBtn.style.cssText = 'padding:3px 10px; font-size:11.5px; flex-shrink:0;';
-    editBtn.textContent = '⚙ 配置出口';
-    editBtn.onclick = () => openAccountProxyQueueModal(prof, allNodes);
-
-    card.appendChild(left);
-    card.appendChild(editBtn);
-    container.appendChild(card);
-  });
-}
-
-// 账号专属队列编辑弹窗
-const modalQueueBackdrop = document.getElementById('modal-account-queue-backdrop');
-const btnCloseQueueModal = document.getElementById('btn-close-queue-modal');
-const btnCancelQueueModal = document.getElementById('btn-modal-cancel-queue');
-const btnSaveQueueModal = document.getElementById('btn-modal-save-queue');
-const btnModalSelectAll = document.getElementById('btn-modal-select-all');
-const btnModalClearAll = document.getElementById('btn-modal-clear-all');
-
-function openAccountProxyQueueModal(profile, allNodes) {
-  activeEditingProfile = profile;
-  const titleEl = document.getElementById('modal-queue-title');
-  const selStrat = document.getElementById('sel-modal-queue-strategy');
-  const listEl = document.getElementById('modal-queue-nodes-list');
-
-  if (titleEl) titleEl.textContent = '配置账号 [' + (profile.name || profile.id) + '] 专属出口队列';
-  if (selStrat) selStrat.value = profile.proxyStrategy || 'fallback';
-  if (listEl) {
-    listEl.innerHTML = '';
-    const currentQueue = new Set(Array.isArray(profile.proxyQueue) ? profile.proxyQueue : []);
-    const isAllCheckedByDefault = currentQueue.size === 0;
-
-    allNodes.forEach((node) => {
-      const row = document.createElement('label');
-      row.style.cssText = 'display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:4px; cursor:pointer; font-size:11.5px; color:#cfd3dc; hover:background:#1e222a;';
-
-      const chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.value = node.name;
-      chk.checked = isAllCheckedByDefault ? true : currentQueue.has(node.name);
-
-      const flag = document.createElement('span');
-      flag.textContent = getCountryFlag(node.name);
-
-      const name = document.createElement('span');
-      name.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;';
-      name.textContent = node.name;
-
-      row.appendChild(chk);
-      row.appendChild(flag);
-      row.appendChild(name);
-      listEl.appendChild(row);
-    });
-  }
-
-  if (modalQueueBackdrop) modalQueueBackdrop.style.display = 'flex';
-}
-
-function closeAccountProxyQueueModal() {
-  if (modalQueueBackdrop) modalQueueBackdrop.style.display = 'none';
-  activeEditingProfile = null;
-}
-
-if (btnCloseQueueModal) btnCloseQueueModal.onclick = closeAccountProxyQueueModal;
-if (btnCancelQueueModal) btnCancelQueueModal.onclick = closeAccountProxyQueueModal;
-
-if (btnModalSelectAll) {
-  btnModalSelectAll.onclick = () => {
-    const listEl = document.getElementById('modal-queue-nodes-list');
-    if (!listEl) return;
-    listEl.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = true);
-  };
-}
-
-if (btnModalClearAll) {
-  btnModalClearAll.onclick = () => {
-    const listEl = document.getElementById('modal-queue-nodes-list');
-    if (!listEl) return;
-    listEl.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
-  };
-}
-
-if (btnSaveQueueModal) {
-  btnSaveQueueModal.onclick = async () => {
-    if (!activeEditingProfile) return;
-    const selStrat = document.getElementById('sel-modal-queue-strategy');
-    const listEl = document.getElementById('modal-queue-nodes-list');
-    const strategy = selStrat ? selStrat.value : 'fallback';
-    const checkedNodes = [];
-    if (listEl) {
-      listEl.querySelectorAll('input[type="checkbox"]:checked').forEach(c => checkedNodes.push(c.value));
-    }
-
-    btnSaveQueueModal.disabled = true;
-    btnSaveQueueModal.textContent = '保存中...';
-    try {
-      if (mihomoApi && mihomoApi.setProfileQueue) {
-        await mihomoApi.setProfileQueue({
-          profileId: activeEditingProfile.id,
-          proxyStrategy: strategy,
-          proxyQueue: checkedNodes
-        });
-      }
-      closeAccountProxyQueueModal();
-      await loadMihomoTabState();
-    } catch (err) {
-      alert('保存账号出口队列出错: ' + err.message);
-    } finally {
-      btnSaveQueueModal.disabled = false;
-      btnSaveQueueModal.textContent = '保存生效';
-    }
-  };
-}
-
-// ---- Tab Mihomo: 4. 节点池管理与全量/单节点测速 ----
-const txtTabNodeSearch = document.getElementById('txt-tab-node-search');
-const selTabNodeSort = document.getElementById('sel-tab-node-sort');
-const btnTabTestAll = document.getElementById('btn-tab-mihomo-test-all');
-
-if (txtTabNodeSearch) {
-  txtTabNodeSearch.oninput = () => {
-    nodeSearchKeyword = (txtTabNodeSearch.value || '').trim().toLowerCase();
-    renderTabMihomoNodes(currentMihomoNodes);
-  };
-}
-
-if (selTabNodeSort) {
-  selTabNodeSort.onchange = () => {
-    nodeSortOrder = selTabNodeSort.value || 'default';
-    renderTabMihomoNodes(currentMihomoNodes);
-  };
-}
-
-function renderTabMihomoNodes(nodes) {
-  currentMihomoNodes = Array.isArray(nodes) ? nodes : [];
-  const listEl = document.getElementById('tab-mihomo-node-list');
-  const countEl = document.getElementById('tab-nodes-count-summary');
-  if (!listEl) return;
-
-  // 1. 过滤
-  let filtered = currentMihomoNodes.filter((node) => {
-    if (!nodeSearchKeyword) return true;
-    const name = String(node && node.name || '').toLowerCase();
-    const type = String(node && node.type || '').toLowerCase();
-    return name.includes(nodeSearchKeyword) || type.includes(nodeSearchKeyword);
-  });
-
-  // 2. 排序
-  if (nodeSortOrder === 'latency-asc') {
-    filtered.sort((a, b) => {
-      const da = typeof nodeDelays[a.name] === 'number' ? nodeDelays[a.name] : 999999;
-      const db = typeof nodeDelays[b.name] === 'number' ? nodeDelays[b.name] : 999999;
-      return da - db;
-    });
-  } else if (nodeSortOrder === 'name-asc') {
-    filtered.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-  }
-
-  if (countEl) {
-    countEl.textContent = '共 ' + currentMihomoNodes.length + ' 个节点' + (nodeSearchKeyword ? ' · 匹配 ' + filtered.length + ' 个' : '');
-  }
-
-  listEl.innerHTML = '';
-  if (filtered.length === 0) {
-    listEl.innerHTML = '<div style="color:#8a909d;font-size:11.5px;text-align:center;padding:16px;">暂无匹配节点</div>';
-    return;
-  }
-
-  filtered.forEach((node) => {
-    const item = document.createElement('div');
-    item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:5px 8px; border-bottom:1px solid #23262e; font-size:11.5px;';
-
-    const infoWrap = document.createElement('div');
-    infoWrap.style.cssText = 'display:flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:320px;';
-    infoWrap.title = node && node.name ? node.name : '';
-
-    const flagSpan = document.createElement('span');
-    flagSpan.textContent = getCountryFlag(node.name);
-
-    const typeSpan = document.createElement('span');
-    typeSpan.style.cssText = 'color:#818cf8; font-weight:600; font-size:10px; padding:1px 4px; background:rgba(99,102,241,0.15); border-radius:3px;';
-    typeSpan.textContent = String((node && node.type) || '').toUpperCase();
-
-    const nameSpan = document.createElement('span');
-    nameSpan.style.cssText = 'color:#cfd3dc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-    nameSpan.textContent = (node && node.name) || '';
-
-    infoWrap.appendChild(flagSpan);
-    infoWrap.appendChild(typeSpan);
-    infoWrap.appendChild(nameSpan);
-
-    const right = document.createElement('div');
-    right.style.cssText = 'display:flex; align-items:center; gap:8px; flex-shrink:0;';
-
-    const pill = document.createElement('span');
-    pill.style.cssText = 'font-size:11px; font-family:Consolas, monospace; min-width:55px; text-align:right; font-weight:600;';
-    const delayVal = nodeDelays[node.name];
-    if (typeof delayVal === 'number') {
-      pill.textContent = delayVal + 'ms';
-      pill.style.color = delayVal < 150 ? '#7ee2a8' : (delayVal < 300 ? '#fbbf24' : '#f97316');
-    } else if (delayVal === 'timeout' || delayVal === 'error') {
-      pill.textContent = delayVal === 'timeout' ? '超时' : '失败';
-      pill.style.color = '#ff9a9a';
-    } else {
-      pill.textContent = '--';
-      pill.style.color = '#8a909d';
-    }
-
-    const testBtn = document.createElement('button');
-    testBtn.type = 'button';
-    testBtn.className = 'action';
-    testBtn.style.cssText = 'padding:2px 7px; font-size:11px;';
-    testBtn.textContent = '测速';
-    testBtn.onclick = async () => {
-      await testSingleNode(node.name, pill, testBtn);
-    };
-
-    right.appendChild(pill);
-    right.appendChild(testBtn);
-
-    item.appendChild(infoWrap);
-    item.appendChild(right);
-    listEl.appendChild(item);
-  });
-}
-
-async function testSingleNode(nodeName, pillEl, btnEl) {
-  if (!nodeName) return;
-  if (btnEl) btnEl.disabled = true;
-  if (pillEl) {
-    pillEl.textContent = '...';
-    pillEl.style.color = '#7aa2ff';
-  }
-  try {
-    const res = await mihomoApi.testDelay(nodeName);
-    if (res && res.ok && typeof res.delay === 'number') {
-      nodeDelays[nodeName] = res.delay;
-      if (pillEl) {
-        pillEl.textContent = res.delay + 'ms';
-        pillEl.style.color = res.delay < 150 ? '#7ee2a8' : (res.delay < 300 ? '#fbbf24' : '#f97316');
-      }
-    } else {
-      nodeDelays[nodeName] = 'timeout';
-      if (pillEl) {
-        pillEl.textContent = '超时';
-        pillEl.style.color = '#ff9a9a';
-      }
-    }
-  } catch (_) {
-    nodeDelays[nodeName] = 'error';
-    if (pillEl) {
-      pillEl.textContent = '错误';
-      pillEl.style.color = '#ff9a9a';
-    }
-  } finally {
-    if (btnEl) btnEl.disabled = false;
-  }
-}
-
-if (btnTabTestAll) {
-  btnTabTestAll.onclick = async () => {
-    if (!currentMihomoNodes || currentMihomoNodes.length === 0) return;
-    btnTabTestAll.disabled = true;
-    btnTabTestAll.textContent = '并发测速中...';
-
-    try {
-      const CONCURRENCY = 6;
-      let cursor = 0;
-      async function testWorker() {
-        while (cursor < currentMihomoNodes.length) {
-          const idx = cursor++;
-          const node = currentMihomoNodes[idx];
-          try {
-            const res = await mihomoApi.testDelay(node.name);
-            if (res && res.ok && typeof res.delay === 'number') {
-              nodeDelays[node.name] = res.delay;
-            } else {
-              nodeDelays[node.name] = 'timeout';
-            }
-          } catch (_) {
-            nodeDelays[node.name] = 'error';
-          }
-          renderTabMihomoNodes(currentMihomoNodes);
-        }
-      }
-
-      const pool = [];
-      for (let c = 0; c < Math.min(CONCURRENCY, currentMihomoNodes.length); c++) {
-        pool.push(testWorker());
-      }
-      await Promise.all(pool);
-    } finally {
-      btnTabTestAll.disabled = false;
-      btnTabTestAll.textContent = '⚡ 一键全节点测速';
-      renderTabMihomoNodes(currentMihomoNodes);
-    }
-  };
-}
-
-// ---- 加载与同步 Tab Mihomo 整体状态 ----
-async function loadMihomoTabState() {
-  if (!mihomoApi) return null;
-  try {
-    const mCfg = await mihomoApi.getConfig();
-    currentMihomoConfig = mCfg;
-
-    // 1. 刷新内核状态与路径
-    const badgeEl = document.getElementById('tab-mihomo-status-badge');
-    const binInfoEl = document.getElementById('tab-mihomo-bin-path-info');
-    const portsInfoEl = document.getElementById('tab-mihomo-ports-info');
-
-    if (badgeEl) {
-      if (mCfg && mCfg.isRunning) {
-        badgeEl.textContent = '🟢 运行中 (PID 活跃 · 127.0.0.1:19090)';
-        badgeEl.style.background = 'rgba(126,226,168,0.2)';
-        badgeEl.style.color = '#7ee2a8';
-      } else if (mCfg && mCfg.executablePath) {
-        badgeEl.textContent = '⚪ 已就绪 (待启动)';
-        badgeEl.style.background = 'rgba(251,191,36,0.2)';
-        badgeEl.style.color = '#fbbf24';
-      } else {
-        badgeEl.textContent = '🔴 未找到内核文件 (请放置或指定)';
-        badgeEl.style.background = 'rgba(255,154,154,0.2)';
-        badgeEl.style.color = '#ff9a9a';
-      }
-    }
-
-    if (binInfoEl) {
-      if (mCfg && mCfg.executablePath) {
-        binInfoEl.style.display = 'block';
-        const isCustom = Boolean(mCfg.customBinPath);
-        binInfoEl.innerHTML = '已探测内核: <span style="color:#7ee2a8; font-family:Consolas, monospace;">' + escapeHtml(mCfg.executablePath) + '</span>' +
-          (isCustom ? ' <a href="#" id="btn-tab-clear-custom-bin" style="color:#ff9a9a; margin-left:6px; font-size:11px; text-decoration:none;">[恢复自动搜索]</a>' : '');
-        const clearBtn = document.getElementById('btn-tab-clear-custom-bin');
-        if (clearBtn) {
-          clearBtn.onclick = async (ev) => {
-            ev.preventDefault();
-            if (mihomoApi.clearCustomBin) {
-              await mihomoApi.clearCustomBin();
-              await loadMihomoTabState();
-            }
-          };
-        }
-      } else {
-        binInfoEl.style.display = 'block';
-        binInfoEl.innerHTML = '<span style="color:#ff9a9a;">未在默认目录探测到内核。可点击上方【📂 指定内核】手动选择已有的 mihomo.exe</span>';
-      }
-    }
-
-    if (portsInfoEl && mCfg) {
-      portsInfoEl.textContent = '控制器: 127.0.0.1:' + (mCfg.controllerPort || 19090) + ' · 账号出口起始端口: ' + (mCfg.basePort || 18001);
-    }
-
-    // 2. 加载节点并渲染配置源与节点列表
-    const nodes = (await mihomoApi.getNodes()) || [];
-    currentMihomoNodes = nodes;
-    renderTabMihomoSources((mCfg && mCfg.sources) || []);
-    renderTabMihomoNodes(nodes);
-
-    // 3. 加载账号并渲染 Proxy 分组
-    let accounts = [];
-    if (mihomoApi.getAccounts) {
-      const accState = await mihomoApi.getAccounts();
-      if (accState && Array.isArray(accState.profiles)) {
-        accounts = accState.profiles;
-      }
-    }
-    renderTabMihomoAccounts(accounts, (mCfg && mCfg.portMap) || {}, nodes);
-
-    return mCfg;
-  } catch (err) {
-    console.warn('loadMihomoTabState error:', err);
-    return null;
-  }
-}
-
-const loadMihomoState = loadMihomoTabState;
-async function loadProxySettings() {
-  if (!proxyApi) return;
-  try {
-    const mCfg = await loadMihomoState();
-    if (mCfg && mCfg.enabled) {
-      updateModeUI('mihomo');
-    } else {
-      const p = await proxyApi.get();
-      if (p) {
-        let mode = p.mode;
-        if (!mode) {
-          mode = p.enabled ? 'custom' : 'system';
-        }
-        updateModeUI(mode);
-        document.getElementById('sel-proxy-type').value = p.type || 'http';
-        document.getElementById('txt-proxy-host').value = p.host || '127.0.0.1';
-        document.getElementById('txt-proxy-port').value = p.port || 7897;
-      }
-    }
-  } catch (err) {
-    console.error('Could not load proxy settings:', err);
-  }
-}
-
-document.getElementById('btn-save-proxy').onclick = async () => {
-  const pMsg = document.getElementById('proxy-msg');
-  pMsg.style.color = '#7aa2ff';
-  pMsg.textContent = '正在保存并应用网络代理配置...';
-  try {
-    const selectedRadio = document.querySelector('input[name="proxy-mode"]:checked');
-    const mode = selectedRadio ? selectedRadio.value : 'system';
-
-    if (mode === 'mihomo') {
-      const mRes = await mihomoApi.setConfig({
-        enabled: true
-      });
-      if (mRes && mRes.ok) {
-        pMsg.style.color = '#7ee2a8';
-        pMsg.textContent = '已开启【内置 Mihomo 智能分流】！各账号独立代理端口已分配并实时生效。';
-        await loadMihomoState();
-      } else {
-        pMsg.style.color = '#ff9a9a';
-        pMsg.textContent = 'Mihomo 启用失败: ' + ((mRes && mRes.error) || '未知错误');
-      }
-      return;
-    }
-
-    // 非 mihomo 模式时，先关闭 mihomo 内核
-    if (mihomoApi) {
-      await mihomoApi.setConfig({ enabled: false });
-    }
-
-    const config = {
-      mode,
-      enabled: mode === 'custom',
-      type: document.getElementById('sel-proxy-type').value,
-      host: document.getElementById('txt-proxy-host').value.trim() || '127.0.0.1',
-      port: parseInt(document.getElementById('txt-proxy-port').value, 10) || 7897,
-    };
-    const res = await proxyApi.set(config);
-    if (res && res.ok) {
-      pMsg.style.color = '#7ee2a8';
-      if (mode === 'system') {
-        pMsg.textContent = '已切换为【自适应系统代理 / TUN 虚拟网卡】模式，主窗口正在重新连接！';
-      } else if (mode === 'custom') {
-        pMsg.textContent = `已应用【手动代理覆盖 (${config.type.toUpperCase()}://${config.host}:${config.port})】，主窗口正在重新连接！`;
-      } else {
-        pMsg.textContent = '已切换为【直接连接 (Direct)】模式，主窗口正在重新连接！';
-      }
-    } else {
-      pMsg.style.color = '#ff9a9a';
-      pMsg.textContent = '保存失败: ' + ((res && res.error) || '未知错误');
-    }
-  } catch (err) {
-    pMsg.style.color = '#ff9a9a';
-    pMsg.textContent = '保存失败: ' + err.message;
-  }
-};
-
 const btnOpenMuseBrowser = document.getElementById('btn-open-muse-browser');
 if (btnOpenMuseBrowser) {
   btnOpenMuseBrowser.onclick = () => {
@@ -2747,118 +954,8 @@ if (btnResetGoogleCache) {
   };
 }
 
-const btnExportConfig = document.getElementById('btn-export-config');
-const btnImportConfig = document.getElementById('btn-import-config');
-const btnOpenDataDir = document.getElementById('btn-open-datadir');
-const backupMsg = document.getElementById('backup-msg');
-
-const chkExportSessions = document.getElementById('chk-export-sessions');
-if (btnExportConfig) {
-  btnExportConfig.onclick = async () => {
-    if (!window.backupAPI || !window.backupAPI.exportConfig) return;
-    const includeSessions = chkExportSessions ? chkExportSessions.checked : false;
-    if (backupMsg) {
-      backupMsg.style.color = '#7aa2ff';
-      backupMsg.textContent = includeSessions
-        ? '正在导出加密的完整备份（含免登录会话）...'
-        : '正在导出设置备份（不含登录信息与密钥）...';
-    }
-    try {
-      const res = await window.backupAPI.exportConfig({ includeSessions });
-      if (res && res.ok) {
-        if (backupMsg) {
-          backupMsg.style.color = '#7ee2a8';
-          const sessionInfo = (typeof res.sessionCount === 'number' && res.sessionCount > 0)
-            ? `（含 ${res.sessionCount} 个免登录会话）`
-            : '';
-          const encInfo = res.encrypted ? '，已加密' : '（不含登录信息与密钥）';
-          backupMsg.textContent = `已成功导出 ${res.profileCount} 个账号与代理配置${sessionInfo}${encInfo}至: ${res.filePath}`;
-        }
-      } else if (res && !res.canceled) {
-        if (backupMsg) {
-          backupMsg.style.color = '#ff9a9a';
-          backupMsg.textContent = `导出失败: ${res.error || '未知错误'}`;
-        }
-      } else {
-        if (backupMsg) backupMsg.textContent = '';
-      }
-    } catch (err) {
-      if (backupMsg) {
-        backupMsg.style.color = '#ff9a9a';
-        backupMsg.textContent = `导出异常: ${err.message}`;
-      }
-    }
-  };
-}
-
-if (btnImportConfig) {
-  btnImportConfig.onclick = async () => {
-    if (!window.backupAPI || !window.backupAPI.importConfig) return;
-    if (backupMsg) {
-      backupMsg.style.color = '#7aa2ff';
-      backupMsg.textContent = '正在读取并校验备份文件，恢复配置与登录会话...';
-    }
-    try {
-      const res = await window.backupAPI.importConfig();
-      if (res && res.ok) {
-        if (backupMsg) {
-          backupMsg.style.color = '#7ee2a8';
-          const sessionInfo = (typeof res.restoredSessionCount === 'number' && res.restoredSessionCount > 0)
-            ? `，并成功恢复 ${res.restoredSessionCount} 个账号的免登录会话！`
-            : '！';
-          const extra = [];
-          if (res.skippedProfiles) extra.push(`跳过 ${res.skippedProfiles} 个账号 id 不合法的条目`);
-          if (res.removedProfiles) extra.push(`已关闭 ${res.removedProfiles} 个不在备份中的账号窗口（其数据仍保留在本机）`);
-          backupMsg.textContent = `成功导入 ${res.profileCount} 个账号与代理配置${sessionInfo}${extra.length ? ' ' + extra.join('；') : ''}`;
-        }
-        await loadProxySettings();
-        if (typeof loadMihomoTabState === 'function') {
-          await loadMihomoTabState();
-        }
-        if (typeof loadThemeAndUI === 'function') {
-          await loadThemeAndUI();
-        }
-      } else if (res && !res.canceled) {
-        if (backupMsg) {
-          backupMsg.style.color = '#ff9a9a';
-          backupMsg.textContent = `导入失败: ${res.error || '未知错误'}`;
-        }
-      } else {
-        if (backupMsg) backupMsg.textContent = '';
-      }
-    } catch (err) {
-      if (backupMsg) {
-        backupMsg.style.color = '#ff9a9a';
-        backupMsg.textContent = `导入异常: ${err.message}`;
-      }
-    }
-  };
-}
-
-if (btnOpenDataDir) {
-  btnOpenDataDir.onclick = () => {
-    if (window.backupAPI && window.backupAPI.openDataDir) {
-      window.backupAPI.openDataDir();
-    }
-  };
-}
-
 if (window.settingsTabAPI) {
-  window.settingsTabAPI.onSwitchTab((tabId) => {
-    if (tabId === 'tab-proxy') {
-      tabProxyBtn.click();
-    } else if (tabId === 'tab-mihomo') {
-      if (tabMihomoBtn) tabMihomoBtn.click();
-    } else if (tabId === 'tab-auto') {
-      tabAutoBtn.click();
-    } else if (tabId === 'tab-hotkeys') {
-      tabHotkeysBtn.click();
-    } else if (tabId === 'tab-appearance') {
-      tabAppearanceBtn.click();
-    } else if (tabId === 'tab-security') {
-      if (tabSecurityBtn) tabSecurityBtn.click();
-    }
-  });
+  window.settingsTabAPI.onSwitchTab((tabId) => showSettingsTab(tabId));
 }
 
 // --- Security & Master Screen Lock Logic ---
@@ -3166,6 +1263,7 @@ if (pwdModalOverlay) {
       defaults = data.defaults || {};
       saved = { ...(data.bindings || {}) };
       pending = { ...(data.bindings || {}) };
+      pruneHotkeys();
       render();
     }
   } catch (err) {
@@ -3173,9 +1271,7 @@ if (pwdModalOverlay) {
     setMsg('Could not load hotkeys: ' + err, 'err');
   }
 
-  try { await refreshAutoState(); } catch (e) { console.error(e); }
   try { await loadThemeAndUI(); } catch (e) { console.error(e); }
-  try { await loadProxySettings(); } catch (e) { console.error(e); }
   try { await refreshLockState(); } catch (e) { console.error(e); }
 
   if (window.localeAPI && window.localeAPI.onChanged) {
@@ -3186,186 +1282,12 @@ if (pwdModalOverlay) {
         const d = await api.get();
         if (d && d.labels) {
           labels = d.labels || {};
+          pruneHotkeys();
           render();
         }
       } catch (e) {}
     });
   }
-})();
-</script>
-<script>
-// 严格出口隔离开关 (2026-11-22 审查 M2)
-(() => {
-  const chk = document.getElementById('chk-mihomo-strict');
-  if (!chk || !window.mihomoAPI) return;
-  window.mihomoAPI.getConfig().then((cfg) => { chk.checked = !!(cfg && cfg.strictIsolation); }).catch(() => {});
-  chk.addEventListener('change', async () => {
-    const msg = document.getElementById('tab-mihomo-core-msg');
-    try {
-      const res = await window.mihomoAPI.setConfig({ strictIsolation: chk.checked });
-      if (msg) {
-        msg.style.color = res && res.ok ? '#7ee2a8' : '#ff9a9a';
-        msg.textContent = res && res.ok
-          ? (chk.checked ? '已开启严格出口隔离' : '已关闭严格出口隔离')
-          : ('保存失败: ' + ((res && res.error) || '未知错误'));
-      }
-    } catch (err) {
-      if (msg) { msg.style.color = '#ff9a9a'; msg.textContent = '保存失败: ' + err.message; }
-    }
-  });
-})();
-</script>
-<script>
-// 出口 IP 检测与独立出口分配 (2026-11-22)。节点名、运营商等来自订阅与第三方服务, 一律用 textContent 渲染。
-(() => {
-  const api = window.exitAPI;
-  const $ = (id) => document.getElementById(id);
-  const msg = $('exit-iso-msg'), box = $('exit-iso-result'), applyBox = $('exit-iso-apply');
-  const btnAcc = $('btn-exit-check-accounts'), btnProbe = $('btn-exit-probe-nodes'), btnPlan = $('btn-exit-plan'), btnApply = $('btn-exit-apply');
-  if (!api || !msg) return;
-  const say = (text, kind) => {
-    msg.style.color = kind === 'err' ? '#ff9a9a' : kind === 'ok' ? '#7ee2a8' : kind === 'warn' ? '#f5c46b' : '#7aa2ff';
-    msg.textContent = text;
-  };
-  const busy = (on) => { [btnAcc, btnProbe, btnApply].forEach((b) => { if (b) b.disabled = on; }); if (on) btnPlan.disabled = true; };
-  const el = (tag, text, style) => { const n = document.createElement(tag); if (text !== undefined && text !== null) n.textContent = String(text); if (style) n.style.cssText = style; return n; };
-  const table = (headers, rows) => {
-    const t = el('table', null, 'width:100%; border-collapse:collapse; font-size:11.5px;');
-    const thead = el('tr');
-    headers.forEach((h) => thead.appendChild(el('th', h, 'text-align:left; padding:4px 6px; border-bottom:1px solid #2d323e; color:var(--text-muted); font-weight:600; position:sticky; top:0; background:var(--bg-card);')));
-    t.appendChild(thead);
-    rows.forEach((r) => {
-      const tr = el('tr');
-      r.cells.forEach((c) => tr.appendChild(el('td', c, 'padding:4px 6px; border-bottom:1px solid #22262e; vertical-align:top; word-break:break-all;' + (r.style || ''))));
-      t.appendChild(tr);
-    });
-    return t;
-  };
-  const place = (r) => [r.country, r.city].filter(Boolean).join(' ') || '—';
-
-  // WebRTC 防护开关
-  const chkRtc = $('chk-webrtc-protect');
-  if (chkRtc && window.uiAPI) {
-    window.uiAPI.get().then((u) => { chkRtc.checked = !(u && u.webrtcProtection === false); }).catch(() => { chkRtc.checked = true; });
-    chkRtc.addEventListener('change', async () => {
-      const r = await window.uiAPI.set({ webrtcProtection: chkRtc.checked }).catch((e) => ({ ok: false, error: e.message }));
-      if (r && r.ok) say(chkRtc.checked ? '已开启 WebRTC 防护，对之后新建的连接立即生效' : '已关闭 WebRTC 防护：网页可能获取到你的真实 IP', chkRtc.checked ? 'ok' : 'warn');
-      else say('保存失败: ' + ((r && r.error) || '未知错误'), 'err');
-    });
-  }
-
-
-  // 定期自动检测
-  const chkMon = $('chk-exit-monitor'), selMon = $('sel-exit-monitor-interval'), monStatus = $('exit-monitor-status');
-  const fmtInterval = (m) => (m < 60 ? `${m} 分钟` : `${m / 60} 小时`);
-  const fmtTime = (ts) => (ts ? new Date(ts).toLocaleString('zh-CN', { hour12: false }) : '—');
-  const renderMonitor = (m) => {
-    if (!m) return;
-    chkMon.checked = !!m.enabled;
-    if (!selMon.options.length) (m.intervals || []).forEach((v) => { const o = document.createElement('option'); o.value = String(v); o.textContent = fmtInterval(v); selMon.appendChild(o); });
-    selMon.value = String(m.intervalMinutes);
-    selMon.disabled = !m.enabled;
-    const parts = [];
-    if (m.lastRunAt) {
-      const s = m.lastSummary || {};
-      parts.push(`上次检测 ${fmtTime(m.lastRunAt)}：${s.reachable || 0}/${s.accounts || 0} 个账号成功，${s.distinctIps || 0} 个不同出口，${s.issues ? s.issues + ' 个问题' : '无问题'}`);
-    } else parts.push('尚未检测过');
-    if (m.enabled && m.nextRunAt) parts.push(`下次 ${fmtTime(m.nextRunAt)}`);
-    monStatus.textContent = parts.join('；');
-  };
-  const refreshMonitor = () => api.getMonitor && api.getMonitor().then(renderMonitor).catch(() => {});
-  if (chkMon && api.getMonitor) {
-    refreshMonitor();
-    const save = async (patch) => {
-      const r = await api.setMonitor(patch).catch((e) => ({ ok: false, error: e.message }));
-      if (r && r.ok) renderMonitor(r.monitor);
-      else say('保存失败: ' + ((r && r.error) || '未知错误'), 'err');
-    };
-    chkMon.addEventListener('change', () => save({ enabled: chkMon.checked }));
-    selMon.addEventListener('change', () => save({ intervalMinutes: parseInt(selMon.value, 10) }));
-  }
-
-  api.onProgress((p) => { if (p && p.total) say(`正在测试节点出口… ${p.done}/${p.total}`); });
-
-  // ① 各账号当前出口
-  btnAcc.onclick = async () => {
-    busy(true); applyBox.style.display = 'none'; box.textContent = '';
-    say('正在检测各账号的真实出口 IP…');
-    try {
-      const r = await api.checkAccounts();
-      if (!r || !r.ok) return say('检测失败: ' + ((r && r.error) || '未知错误'), 'err');
-      const s = r.summary;
-      say(`${s.accounts} 个账号，${s.reachable} 个检测成功，共 ${s.distinctIps} 个不同出口 IP；${s.sharing} 个账号与其他账号共用出口`, s.sharing ? 'warn' : 'ok');
-      box.appendChild(table(['账号', '出口 IP', '地区', '运营商', '状态'], r.results.map((x) => ({
-        cells: [x.name, x.ok ? x.ip : '—', x.ok ? place(x) : '—', x.ok ? (x.org || '—') : '—',
-          !x.ok ? ('失败：' + x.error) : x.sharedWith.length ? ('与 ' + x.sharedWith.join('、') + ' 共用') : (x.viaMihomo ? '独立' : '独立（未经 Mihomo）')],
-        style: !x.ok ? 'color:#ff9a9a;' : x.sharedWith.length ? 'color:#f5c46b;' : '',
-      }))));
-    } catch (e) { say('检测失败: ' + e.message, 'err'); } finally { busy(false); btnPlan.disabled = !probed; refreshMonitor(); }
-  };
-
-  // ② 全部节点出口
-  let probed = false;
-  btnProbe.onclick = async () => {
-    busy(true); applyBox.style.display = 'none'; box.textContent = '';
-    say('正在启动临时检测内核（不影响正在使用的账号）…');
-    try {
-      const r = await api.probeNodes();
-      if (!r || !r.ok) { probed = false; return say('测试失败: ' + ((r && r.error) || '未知错误'), 'err'); }
-      probed = true;
-      const s = r.summary;
-      const enough = s.exitIps >= s.eligibleAccounts;
-      say(`${s.nodes} 个节点，${s.usable} 个可用，实测共 ${s.exitIps} 个不同出口 IP；使用 Mihomo 的账号 ${s.eligibleAccounts} 个` + (enough ? '，足够每个账号独立一个出口' : '，出口不够每个账号独立一个'), enough ? 'ok' : 'warn');
-      const byIp = new Map();
-      r.results.filter((x) => x.ok).forEach((x) => { if (!byIp.has(x.ip)) byIp.set(x.ip, []); byIp.get(x.ip).push(x); });
-      const rows = [...byIp.entries()].sort((a, b) => b[1].length - a[1].length).map(([ip, list]) => ({
-        cells: [ip, place(list[0]), list[0].org || '—', list.map((n) => n.name).join('\n')],
-      }));
-      r.results.filter((x) => !x.ok).forEach((x) => rows.push({ cells: ['—', '—', '—', x.name + '（' + x.error + '）'], style: 'color:#ff9a9a;' }));
-      const t = table(['出口 IP', '地区', '运营商', '节点（同一行 = 实际同一出口）'], rows);
-      t.querySelectorAll('td:last-child').forEach((td) => { td.style.whiteSpace = 'pre-line'; });
-      box.appendChild(t);
-    } catch (e) { probed = false; say('测试失败: ' + e.message, 'err'); } finally { busy(false); btnPlan.disabled = !probed; }
-  };
-
-  // ③ 生成方案
-  btnPlan.onclick = async () => {
-    busy(true); applyBox.style.display = 'none'; box.textContent = '';
-    try {
-      const r = await api.plan({ backupsPerAccount: 2 });
-      if (!r || !r.ok) return say('生成失败: ' + ((r && r.error) || '未知错误'), 'err');
-      const p = r.plan, st = p.stats;
-      const parts = [`${p.assignments.length}/${st.accounts} 个账号分到独立出口`, `${st.changed} 个需要更改`];
-      if (p.unassigned.length) parts.push(`${p.unassigned.length} 个因出口不足保持原样：${p.unassigned.map((u) => u.name).join('、')}`);
-      const low = p.assignments.filter((a) => a.lowTier);
-      if (low.length) parts.push(`${low.length} 个保留了低倍率主节点（${low.map((a) => a.name).join('、')}），建议之后手动换掉`);
-      say(parts.join('；'), p.unassigned.length || low.length ? 'warn' : 'ok');
-      box.appendChild(table(['账号', '出口 IP', '地区', '主节点', '备用节点', '变化'], p.assignments.map((a) => ({
-        cells: [a.name, a.exitIp, place(a), a.primary, a.queue.slice(1).join('\n') || '—',
-          !a.changed ? '不变' : a.kept ? '仅调整备用' : '更换出口'],
-        style: a.changed && !a.kept ? 'color:#7aa2ff;' : '',
-      }))));
-      box.querySelectorAll('td:nth-child(5)').forEach((td) => { td.style.whiteSpace = 'pre-line'; });
-      if (p.assignments.some((a) => a.backupOtherIp > 0)) {
-        box.appendChild(el('div', '注：备用节点优先选与主节点同一出口 IP 的其他线路（切换后 IP 不变）；不够时才用其他空闲出口，这种情况下主节点故障后出口 IP 会改变。', 'margin-top:6px; font-size:11px; color:var(--text-muted);'));
-      }
-      applyBox.style.display = st.changed ? '' : 'none';
-      if (!st.changed) say('当前配置已经满足每个账号独立出口，无需更改', 'ok');
-    } catch (e) { say('生成失败: ' + e.message, 'err'); } finally { busy(false); btnPlan.disabled = !probed; }
-  };
-
-  // 应用
-  btnApply.onclick = async () => {
-    busy(true);
-    say('正在应用方案并重载代理…');
-    try {
-      const r = await api.apply({ enableStrict: $('chk-exit-apply-strict').checked });
-      if (!r || !r.ok) return say('应用失败: ' + ((r && r.error) || '未知错误'), 'err');
-      applyBox.style.display = 'none';
-      const strictChk = $('chk-mihomo-strict'); if (strictChk) strictChk.checked = !!r.strictIsolation;
-      say(`已更新 ${r.changed} 个账号的出口。建议点「① 检测各账号当前出口」确认结果。`, 'ok');
-    } catch (e) { say('应用失败: ' + e.message, 'err'); } finally { busy(false); btnPlan.disabled = true; probed = false; }
-  };
 })();
 </script>
 </body>

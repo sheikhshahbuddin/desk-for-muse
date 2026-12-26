@@ -3,20 +3,19 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
-const { defaultFeishuConfig, executeFeishuSync, setupFeishuAutoSync, formatDateTime, sortProfilesByResetTime } = require('./feishu-sync');
-// Mihomo 管理器的创建与调度已移到 src/proxy.js
-// 备份加解密由 src/backup.js 调用
+// Clean fork: Auto-Allow automation, proxy/Mihomo,
+// Feishu sync, exit-IP tooling, session-cloning backup import/export and
+// clipboard-dump were removed entirely. Sessions use system network defaults.
 // 状态默认值、清洗、加载与原子写入 (2026-11-22 main.js 拆分 第 2 步)
 const {
   SAFE_ID_RE,
   DEFAULT_HOTKEYS,
   AVATAR_COLORS,
   sanitizeWindowBounds,
-  defaultProxy,
   defaultLock,
-  defaultMihomoConfig,
   defaultState,
   sanitizeAndMergeState,
+  formatDateTime,
   statePath,
   initState,
   replaceState,
@@ -26,20 +25,7 @@ const {
 } = require('./src/state');
 const { createChildWindowManager } = require('./src/child-windows');
 const { ensureBoundsVisible, syncWindowStateAndBounds } = require('./src/window-geometry');
-const { createProxyController } = require('./src/proxy');
-const {
-  FEISHU_SECRET_MASK,
-  COOKIE_DOMAIN_RE,
-  COOKIE_SAMESITE,
-  pickImportedProxy,
-  pickImportedFeishu,
-  pickImportedSources,
-  createBackupService,
-} = require('./src/backup');
 const { isPortableWindowsBuild, createUpdater } = require('./src/updater');
-const { markSharedExits, buildExitGroups, planIsolation } = require('./src/exit-isolation');
-const { checkSessionExit, probeNodeExits, mapLimit } = require('./src/exit-probe');
-const { createExitMonitor } = require('./src/exit-monitor');
 // 链接与导航判断规则 (纯函数, 无应用状态)。preload 在 sandbox 下无法 require 本地模块, 那边仍是一份拷贝,
 // 两边一致性由 npm run check:links 校验 (2026-11-22 main.js 拆分 第 1 步)
 const {
@@ -124,7 +110,6 @@ const HOTKEY_LABELS = {
     export: 'Export this chat',
     mic: 'Mute / unmute microphone',
     speaker: 'Mute / unmute app sound',
-    automation: 'Toggle automation (Auto-Allow)',
     metaAccount: 'Next account (Switch)',
     lock: 'Lock screen (Require password)',
   },
@@ -134,7 +119,6 @@ const HOTKEY_LABELS = {
     export: '导出当前会话记录',
     mic: '麦克风静音 / 开关',
     speaker: '应用声音静音 / 开关',
-    automation: '自动化授权开关 (Auto-Allow)',
     metaAccount: '切换下一个账号',
     lock: '锁定屏幕 (需要密码解锁)',
   },
@@ -151,23 +135,6 @@ const I18N_MAIN = {
     nextAccount: (hk) => `Next account  (${hk})`,
     addMetaAccount: 'Add account…',
     addAccount: 'Add account…',
-    automationMenu: 'Automation / Auto-Allow',
-    masterAutomation: (hk) => `Master Automation  (${hk})`,
-    allowAllActions: 'Allow all actions',
-    thisWebsite: 'This website',
-    alwaysAllowOn: (host) => `Always allow on ${host}`,
-    whatCanBeAutoApproved: 'What can be auto-approved?',
-    actConnectors: 'App / connector actions',
-    actFile: 'File and data access',
-    actLinks: 'External navigation',
-    actCode: 'Code execution',
-    actMedia: 'Microphone and media',
-    hintConnectors: 'Approve connection and integration prompts',
-    hintFile: 'Approve file, upload, download, and data-access prompts',
-    hintLinks: 'Approve prompts to open links or navigate outside the chat',
-    hintCode: 'Approve prompts to run code, scripts, or terminal actions',
-    hintMedia: 'Approve microphone, camera, audio, and media permission requests',
-    showOnScreenWidget: 'Show On-Screen Widget',
     settingsKeybinds: 'Settings & Keybinds…',
     openAccountHub: '⊞ Open Account Hub (Grid View)…',
     sessionTools: 'Session & Media Tools',
@@ -175,14 +142,10 @@ const I18N_MAIN = {
     profileMenu: (name) => `Profile: ${name}`,
     addProfile: 'Add profile…',
     signOutFrom: (site) => `Sign out of ${site}…`,
-    saveClipboard: 'Save clipboard text as .txt',
     exportChat: (hk) => `Export this chat as file…  (${hk})`,
     muteMic: (hk) => `Mute / unmute microphone  (${hk})`,
     muteSpeaker: (hk) => `Mute / unmute app sound  (${hk})`,
     customizeHotkeys: 'Customize hotkeys & settings…',
-    networkProxy: 'Network & Proxy settings…',
-    backupExport: 'Backup / Export all accounts & configs…',
-    backupImport: 'Import config backup…',
     openDataDir: 'Open local data folder (%APPDATA%\\Muse)…',
     resetGoogleSession: 'Reset Google Sign-in & Security Cache…',
     appearance: (cur) => `Appearance: ${cur}`,
@@ -218,23 +181,6 @@ const I18N_MAIN = {
     nextAccount: (hk) => `下一个账号  (${hk})`,
     addMetaAccount: '添加新账号…',
     addAccount: '添加新账号…',
-    automationMenu: '自动化审批 (Auto-Allow)',
-    masterAutomation: (hk) => `总控开关  (${hk})`,
-    allowAllActions: '一键允许所有行为',
-    thisWebsite: '当前网站规则',
-    alwaysAllowOn: (host) => `在 ${host} 始终自动同意`,
-    whatCanBeAutoApproved: '全局动作授权范围',
-    actConnectors: '应用集成 / 插件授权',
-    actFile: '文件与数据访问',
-    actLinks: '外部链接与窗口跳转',
-    actCode: '代码执行与终端脚本',
-    actMedia: '麦克风与多媒体',
-    hintConnectors: '自动批准第三方应用与插件连接授权',
-    hintFile: '自动批准文件读写、上传与下载访问提示',
-    hintLinks: '自动批准跳转外部页面或新窗口打开链接',
-    hintCode: '自动批准运行代码、命令与终端执行提示',
-    hintMedia: '自动批准麦克风、摄像头与媒体访问权限',
-    showOnScreenWidget: '显示屏幕悬浮组件',
     settingsKeybinds: '自动化与快捷键设置…',
     openAccountHub: '⊞ 打开账号总览看板 (九宫格全景)…',
     sessionTools: '会话与多媒体工具',
@@ -242,14 +188,10 @@ const I18N_MAIN = {
     profileMenu: (name) => `当前账号: ${name}`,
     addProfile: '添加新账号…',
     signOutFrom: (site) => `退出 ${site} 登录…`,
-    saveClipboard: '剪贴板内容另存为 .txt',
     exportChat: (hk) => `导出当前会话记录…  (${hk})`,
     muteMic: (hk) => `麦克风静音 / 开关  (${hk})`,
     muteSpeaker: (hk) => `应用声音静音 / 开关  (${hk})`,
     customizeHotkeys: '全局快捷键与高级偏好设置…',
-    networkProxy: '网络代理配置 (TUN/系统)…',
-    backupExport: '备份 / 导出当前所有账号与代理配置…',
-    backupImport: '导入配置备份 (.json)…',
     openDataDir: '打开本地数据与配置目录 (%APPDATA%\\Muse)…',
     resetGoogleSession: '重置 Google 登录与风控缓存…',
     appearance: (cur) => `主题外观: ${cur}`,
@@ -282,7 +224,6 @@ const HOTKEY_ACTIONS = {
   export: () => exportChat(),
   mic: () => toggleMic(),
   speaker: () => toggleSpeaker(),
-  automation: () => toggleAutomationMaster(),
   metaAccount: () => nextAccount(),
   lock: () => lockScreen(),
 };
@@ -291,18 +232,16 @@ let mainWindow = null;
 let quickWindow = null;
 let tray = null;
 
-// Performance & Network flags
-app.commandLine.appendSwitch('enable-gpu-rasterization');
-app.commandLine.appendSwitch('enable-zero-copy');
-app.commandLine.appendSwitch('disable-quic');
-// 关键：禁用后量子密钥协商(Kyber)与ECH拓展，解决Clash/代理软件在TLS 1.3 ClientHello拆包时触发的 net_error -100 (ERR_CONNECTION_CLOSED)
-app.commandLine.appendSwitch('disable-features', 'PostQuantumKeyAgreement,EncryptedClientHello');
-app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
-app.commandLine.appendSwitch('ssl-version-min', 'tls1.2');
-
-const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
-const FIREFOX_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0';
-app.userAgentFallback = CHROME_UA;
+// Clean fork (clean.2): Chromium defaults restored. The upstream forced
+// GPU rasterization/zero-copy, disabled QUIC, disabled PostQuantumKeyAgreement
+// + EncryptedClientHello, hid AutomationControlled and pinned ssl-version-min.
+// All removed: supported defaults only, no identity/network overrides.
+// (WebRTC IP handling policy below is kept: it restricts, not impersonates.)
+//
+// Truthful Linux user agent: real platform + real bundled Chromium version,
+// no Windows/Firefox impersonation, no Electron token.
+const APP_UA = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
+app.userAgentFallback = APP_UA;
 
 // 安全 (v1.5.14): 已删除 ignore-certificate-errors 开关与 certificate-error
 // 无条件放行回调。旧实现等于对所有域名废掉 TLS 校验, 承载 OAuth 登录与多账号
@@ -347,7 +286,7 @@ if (state.siteResetV1518 !== true) {
 }
 const { nativeTheme } = require('electron');
 try {
-  nativeTheme.themeSource = state.theme || 'dark';
+  nativeTheme.themeSource = state.theme || 'system';
 } catch {}
 if (!state.profiles.some((p) => p.id === state.activeProfileId)) {
   state.activeProfileId = state.profiles[0].id;
@@ -472,7 +411,7 @@ const childWindows = createChildWindowManager({
     return prof && prof.name ? prof.name : '';
   },
   iconPath: APP_ICON_PATH,
-  userAgent: CHROME_UA,
+  userAgent: APP_UA,
   decorateWindow: (win, profileId) => {
     attachZoomShortcuts(win);
     attachContextMenu(win);
@@ -487,30 +426,6 @@ const {
   openProfileScopedWindow,
   openUrlForProfile,
 } = childWindows;
-
-// ---- 代理与 Mihomo 调度 ----------------------------------------------------------
-// 实现在 src/proxy.js (2026-11-22 main.js 拆分 第 4 步)。notify 是函数声明 (已提升),
-// 只在内核崩溃或端口改派时才被调用。
-const proxyController = createProxyController({ notify, partitionFor });
-const {
-  ensureProfilePort,
-  pruneProfilePorts,
-  getMihomoManager,
-  applyProxyToSession,
-  applyProxySettings,
-  refreshMihomoMergedProxiesAndReload,
-} = proxyController;
-
-// ---- 配置备份 (密码窗口、导出、导入文件读取) -----------------------------------
-// 实现在 src/backup.js (2026-11-22 main.js 拆分 第 5 步); 创建时注册 prompt:* IPC。
-// mainWindow 用 getter 传入: 它在 main.js 里会被重新赋值。
-const backupService = createBackupService({
-  getMainWindow: () => mainWindow,
-  partitionFor,
-  flushAllSessions,
-  iconPath: APP_ICON_PATH,
-});
-const { handleConfigExport } = backupService;
 
 // ---- 便携版自动更新 -----------------------------------------------------------
 // 实现在 src/updater.js (2026-11-22 main.js 拆分 第 6 步)。notify / buildTrayMenu 是函数声明 (已提升)。
@@ -673,7 +588,7 @@ function setupExternalLinkHandler(win, profileId) {
         attachZoomShortcuts(childWin);
 
         // 使用干净标准的原生 Chrome UA，消除指纹特征冲突
-        childWin.webContents.setUserAgent(CHROME_UA);
+        childWin.webContents.setUserAgent(APP_UA);
 
         const checkAndInjectGoogleBanner = (targetUrl) => {
           if (!childWin || childWin.isDestroyed()) return;
@@ -967,8 +882,7 @@ function broadcastAccountChange() {
     profiles: state.profiles,
     activeProfileId: state.activeProfileId,
     dockPinned: !!(state.ui && state.ui.dockPinned),
-    accountGroups: state.accountGroups || ['默认群组'],
-    feishu: maskFeishuConfig(state.feishu),
+    accountGroups: state.accountGroups || ['Default'],
   };
   for (const win of profileWindows.values()) {
     if (win && !win.isDestroyed()) {
@@ -981,7 +895,7 @@ function broadcastAccountChange() {
 }
 
 function broadcastThemeChange() {
-  const currentTheme = state.theme || 'dark';
+  const currentTheme = state.theme || 'system';
   for (const win of profileWindows.values()) {
     if (win && !win.isDestroyed()) {
       win.webContents.send('theme:changed', currentTheme);
@@ -1056,10 +970,7 @@ function getOrCreateProfileWindow(profileId, targetBounds, wasMaximized, targetD
     return win;
   }
 
-  // 确保新窗口的 Session 立即继承全局统一的网络代理配置
-  const ses = session.fromPartition(partitionFor(profileId));
   ensureSessionHandlers(profileId);
-  applyProxyToSession(ses, profileId);
 
   const saved = ensureBoundsVisible(
     targetBounds || (state.windowByProfile && state.windowByProfile[profileId]) || state.window || {},
@@ -1088,7 +999,7 @@ function getOrCreateProfileWindow(profileId, targetBounds, wasMaximized, targetD
     win.setIcon(APP_ICON_PATH);
   }
 
-  win.webContents.setUserAgent(CHROME_UA);
+  win.webContents.setUserAgent(APP_UA);
   win._isContentLoaded = false;
   win.webContents.on('dom-ready', () => {
     win._isContentLoaded = true;
@@ -1250,7 +1161,7 @@ function createQuickWindow() {
     backgroundColor: '#141414',
     webPreferences: { ...webPrefs(), partition: partitionFor(state.activeProfileId) },
   });
-  quickWindow.webContents.setUserAgent(CHROME_UA);
+  quickWindow.webContents.setUserAgent(APP_UA);
   quickWindow.loadURL(currentSite().url);
   attachContextMenu(quickWindow);
   setupExternalLinkHandler(quickWindow, quickWindowProfileId);
@@ -1309,7 +1220,10 @@ function lockScreen() {
     try { hotkeyWindow.hide(); } catch {}
   }
 
-  // 3. 无条件全量隐藏所有已有窗口与子窗口，彻底防止主界面被窥视或交互
+  // 3. Conceal immediately, then destroy remote views (clean.2): locking
+  // must not leave a live signed-in page running behind the lock screen.
+  // Logins persist in their partitions; unlock recreates the active window.
+  switchGeneration += 1; // invalidate any in-flight account switch
   try {
     for (const win of BrowserWindow.getAllWindows()) {
       if (win && win !== lockWindow && !win.isDestroyed()) {
@@ -1317,6 +1231,18 @@ function lockScreen() {
       }
     }
   } catch {}
+  destroyQuickWindow();
+  for (const profileId of [...profileWindows.keys()]) {
+    try { closeChildWindows(profileId); } catch {}
+    flushSessionBounded(session.fromPartition(partitionFor(profileId))).catch(() => {});
+  }
+  for (const win of [...profileWindows.values()]) {
+    if (win && !win.isDestroyed()) {
+      try { win.removeAllListeners('close'); win.destroy(); } catch {}
+    }
+  }
+  profileWindows.clear();
+  mainWindow = null;
 
   // 4. 更新托盘菜单为锁定保护模式
   buildTrayMenu();
@@ -1512,103 +1438,72 @@ function showMainWindow() {
 }
 
 let currentSwitchTargetId = null;
+let switchGeneration = 0;
 
-function switchAccount(id) {
+// Bounded wait: cookie flush must finish (or time out) before the previous
+// profile window is destroyed, so a switch cannot lose the login it leaves.
+function flushSessionBounded(ses, timeoutMs = 2000) {
+  if (!ses) return Promise.resolve();
+  const jobs = [];
+  try { if (ses.cookies && ses.cookies.flushStore) jobs.push(ses.cookies.flushStore().catch(() => {})); } catch {}
+  try { if (typeof ses.flushStorageData === 'function') jobs.push(Promise.resolve(ses.flushStorageData()).catch(() => {})); } catch {}
+  if (!jobs.length) return Promise.resolve();
+  return Promise.race([
+    Promise.all(jobs),
+    new Promise((resolve) => setTimeout(resolve, timeoutMs)),
+  ]);
+}
+
+// Sequential switch (clean.2): hide previous -> await cookie/storage flush
+// (bounded 2s) -> destroy previous window -> only then create/load target.
+// Never two resident profile windows, no routine cache clearing (HTTP cache
+// is retained; clearing happens only on explicit sign-out/profile removal).
+async function switchAccount(id) {
   if (isScreenLocked) return;
   recordUserActivity();
   if (!state.profiles.some((p) => p.id === id)) return;
-  if (id === state.activeProfileId && mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) return;
-
   const prevWin = mainWindow;
+  if (id === state.activeProfileId && prevWin && !prevWin.isDestroyed()) {
+    showWindowSafely(prevWin);
+    return;
+  }
+  const generation = ++switchGeneration;
+  currentSwitchTargetId = id;
+
   let wasMaximized = false;
   let targetDisplay = null;
   let normalBounds = null;
-
   if (prevWin && !prevWin.isDestroyed()) {
     wasMaximized = prevWin.isMaximized();
     try {
       const scr = require('electron').screen;
       targetDisplay = scr.getDisplayMatching(prevWin.getBounds());
     } catch {}
-    if (!wasMaximized) {
-      normalBounds = prevWin.getBounds();
-    }
+    if (!wasMaximized) normalBounds = prevWin.getBounds();
   }
 
-  currentSwitchTargetId = id;
+  const prevProfileId = state.activeProfileId;
+  if (quickWindowProfileId !== id) destroyQuickWindow();
+  if (prevWin && !prevWin.isDestroyed()) {
+    setChildWindowsVisible(prevProfileId, false);
+    prevWin.hide();
+    await flushSessionBounded(session.fromPartition(partitionFor(prevProfileId)));
+    // A lock (or a newer switch) during the flush wins: do not reveal target.
+    if (isScreenLocked || generation !== switchGeneration) return;
+    if (profileWindows.get(prevProfileId) === prevWin) profileWindows.delete(prevProfileId);
+    try { prevWin.removeAllListeners('close'); prevWin.destroy(); } catch {}
+    if (mainWindow === prevWin) mainWindow = null;
+  }
+
   state.activeProfileId = id;
   saveState();
-
-  // 获取或复用目标账号的常驻窗口（零重载瞬切，同步多屏与最大化状态）
   const targetWin = getOrCreateProfileWindow(id, normalBounds, wasMaximized, targetDisplay);
   mainWindow = targetWin;
-
-  // 快捷窗的 partition 在创建时绑定, 切账号后必须销毁, 否则它会继续以
-  // 上一个账号的登录态响应 (评审 P0-4); 下次打开时按新账号重建
-  if (quickWindowProfileId !== id) destroyQuickWindow();
-
-  // 子弹窗跟随账号可见性: 目标账号此前开着的弹窗恢复显示
   setChildWindowsVisible(id, true);
-
-  const applySwitchDone = () => {
-    if (targetWin.isDestroyed()) return;
-    showWindowSafely(targetWin, wasMaximized, targetDisplay);
-    targetWin.focus();
-
-    // 隐藏前一个窗口并强制落盘会话 Cookie; 其子弹窗一并隐藏 (防串号感知)
-    if (prevWin && prevWin !== targetWin && !prevWin.isDestroyed()) {
-      const prevProfile = state.profiles.find((p) => profileWindows.get(p.id) === prevWin);
-      if (prevProfile) setChildWindowsVisible(prevProfile.id, false);
-      prevWin.hide();
-      try {
-        const flushProfile = state.profiles.find((p) => profileWindows.get(p.id) === prevWin);
-        if (flushProfile) {
-          const _ses = session.fromPartition(partitionFor(flushProfile.id));
-          _ses.cookies.flushStore().catch(() => {});
-          _ses.clearCache().catch(() => {});
-        }
-      } catch {}
-      // [PATCH] switch karte hi purana account unload: RAM free + cache clear (cookies save rehte hain)
-      try { if (prevWin && !prevWin.isDestroyed()) prevWin.destroy(); } catch {}
-    }
-
-    buildTrayMenu();
-    broadcastAccountChange();
-  };
-
-  // 核心防黑屏保护：
-  // 1. 若目标窗口内容已就绪（且没有在加载），立即完成无感瞬切
-  // 2. 若目标窗口是新建或正在加载，先保持原窗口及 Dock 交互可见，
-  //    目标窗口 DOM 准备好（dom-ready 或 did-finish-load / did-fail-load）后再平滑切入；
-  //    设置 3.5 秒保底超时防止网络阻断一直卡住。
-  const isTargetReady = targetWin._isContentLoaded && !targetWin.webContents.isLoading();
-  if (isTargetReady || !prevWin || prevWin.isDestroyed() || !prevWin.isVisible()) {
-    applySwitchDone();
-  } else {
-    // 广播正在切换至目标账号（在 Dock 上渲染脉冲/旋转指示）
-    for (const w of profileWindows.values()) {
-      if (w && !w.isDestroyed()) {
-        w.webContents.send('account:switching', { targetProfileId: id });
-      }
-    }
-
-    let finished = false;
-    const onReady = () => {
-      if (finished || currentSwitchTargetId !== id) return;
-      finished = true;
-      try {
-        targetWin.webContents.removeListener('dom-ready', onReady);
-        targetWin.webContents.removeListener('did-finish-load', onReady);
-        targetWin.webContents.removeListener('did-fail-load', onReady);
-      } catch {}
-      applySwitchDone();
-    };
-
-    targetWin.webContents.once('dom-ready', onReady);
-    targetWin.webContents.once('did-finish-load', onReady);
-    targetWin.webContents.once('did-fail-load', onReady);
-    setTimeout(onReady, 3500);
-  }
+  showWindowSafely(targetWin, wasMaximized, targetDisplay);
+  targetWin.focus();
+  buildTrayMenu();
+  broadcastAccountChange();
 }
 
 function switchProfile(id) {
@@ -1633,8 +1528,8 @@ function addProfile(customName, customGroup, customPurpose) {
     id = `acc_${require('crypto').randomUUID()}`;
   }
   const color = AVATAR_COLORS[state.profiles.length % AVATAR_COLORS.length];
-  const name = (customName && customName.trim()) || `账号 ${state.profiles.length + 1}`;
-  const group = (customGroup && customGroup.trim()) || (state.accountGroups && state.accountGroups[0]) || '默认群组';
+  const name = (customName && customName.trim()) || `Account ${state.profiles.length + 1}`;
+  const group = (customGroup && customGroup.trim()) || (state.accountGroups && state.accountGroups[0]) || 'Default';
   const purpose = (customPurpose && customPurpose.trim()) || '';
   const profile = {
     id,
@@ -1646,10 +1541,6 @@ function addProfile(customName, customGroup, customPurpose) {
     usageText: '',
     tokenResetAt: '',
     status: 'normal',
-    proxyQueue: [],
-    proxyStrategy: 'fallback',
-    proxyMode: 'inherit',
-    proxyCustom: { type: 'http', host: '127.0.0.1', port: 7897 },
     updatedAt: Date.now(),
   };
   state.profiles.push(profile);
@@ -1658,19 +1549,6 @@ function addProfile(customName, customGroup, customPurpose) {
   }
   saveState();
   ensureSessionHandlers(id);
-
-  if (state.mihomo && state.mihomo.enabled) {
-    const mm = getMihomoManager();
-    if (mm && mm.isRunning) {
-      mm.reload(state.profiles, state.mihomo.cachedProxies)
-        .then(() => applyProxySettings())
-        .catch((e) => console.warn('[Mihomo] Reload on addProfile failed:', e));
-    } else {
-      applyProxyToSession(session.fromPartition(partitionFor(id)), id);
-    }
-  } else {
-    applyProxyToSession(session.fromPartition(partitionFor(id)), id);
-  }
 
   switchAccount(id);
   notify('新增账号', `${profile.name} 已创建，已就绪独立会话环境。`);
@@ -1768,75 +1646,9 @@ function switchMetaAccountById(id) {
   switchProfile(id);
 }
 
-// ---- clipboard -> text file ----------------------------------------------
-// Pasting a huge blob into chat can lock the renderer. This dumps the
-// clipboard to a .txt instead, so it can be dragged into chat as a file.
-function saveClipboardAsFile() {
-  const text = clipboard.readText();
-  if (!text) {
-    notify('Clipboard is empty', 'Copy some text first, then use this again.');
-    return;
-  }
-  const dir = path.join(app.getPath('documents'), 'Muse clips');
-  fs.mkdirSync(dir, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const fp = path.join(dir, `clip-${stamp}.txt`);
-  fs.writeFileSync(fp, text, 'utf8');
-  const kb = Math.round(Buffer.byteLength(text, 'utf8') / 1024);
-  notify(
-    'Saved clipboard as text file',
-    `${path.basename(fp)} (${kb} KB). Click to open its folder, then drag it into chat.`,
-    () => shell.showItemInFolder(fp)
-  );
-}
-
 // ---- permissions ----------------------------------------------------------------
 // meta.ai's voice chat needs the microphone. Electron denies permission
 // requests by default, so grant audio capture, but only on our two sites.
-function isSiteAutomationAllowed(hostname) {
-  const auto = state.automation;
-  if (!auto.enabled) return false;
-  if (auto.autoAllowAll) return true;
-  if (!hostname) return false;
-  const normalized = hostname.toLowerCase();
-  return auto.sites[normalized] === true;
-}
-
-function isAutomationActionAllowed(actionKey, hostname) {
-  if (!state.automation.enabled) return false;
-  if (state.automation.autoAllowAll) return true;
-  if (!isSiteAutomationAllowed(hostname)) return false;
-  const normalized = String(hostname || '').toLowerCase();
-  const siteRules = state.automation.siteActions[normalized];
-  if (siteRules && siteRules[actionKey] !== undefined) return !!siteRules[actionKey];
-  return state.automation.actions[actionKey] === true;
-}
-
-function notifyWebContentsAutomationChange() {
-  const windows = BrowserWindow.getAllWindows();
-  for (const win of windows) {
-    if (win && !win.isDestroyed()) {
-      win.webContents.send('automation-changed', state.automation);
-    }
-  }
-}
-
-function toggleAutomationMaster(forcedValue) {
-  state.automation.enabled = typeof forcedValue === 'boolean' ? forcedValue : !state.automation.enabled;
-  saveState();
-  buildTrayMenu();
-  notifyWebContentsAutomationChange();
-  notify(
-    state.automation.enabled ? 'Automation Active' : 'Automation Disabled',
-    state.automation.enabled
-      ? 'Auto-allow rules & shortcuts are active.'
-      : 'Auto-allow features have been paused.'
-  );
-}
-
-// 账号会话的权限拦截与下载处理 (2026-11-22 审查 M1): 此前只在启动时和"新增账号"时设置,
-// 导入备份新增的账号在重启前没有权限拦截, Electron 默认会放行麦克风/摄像头/剪贴板/定位等请求。
-// 现在任何窗口要用某个账号的会话前都先调用这里; 重复调用安全 (都是覆盖式设置)。
 const sessionHandlersReady = new Set();
 function ensureSessionHandlers(profileId) {
   if (!profileId || sessionHandlersReady.has(profileId)) return;
@@ -1863,12 +1675,7 @@ function setupPermissions(profileId) {
     if (permission === 'clipboard-sanitized-write') { callback(true); return; }
 
     if (permission === 'media' || permission === 'audioCapture' || permission === 'videoCapture') {
-      // 自动化规则已明确放行该站点媒体权限时直接通过
-      if (state.automation.enabled && isAutomationActionAllowed('media_permissions', hostname)) {
-        callback(true);
-        return;
-      }
-      // 否则每次向用户询问, 不再默认放行音视频采集
+      // 每次向用户询问, 不默认放行音视频采集
       const kind = permission === 'videoCapture' ? '摄像头' : (permission === 'audioCapture' ? '麦克风' : '麦克风/摄像头');
       const win = BrowserWindow.fromWebContents(webContents);
       const opts = {
@@ -2062,77 +1869,6 @@ ipcMain.handle('hotkeys-get', (e) => {
 });
 ipcMain.handle('hotkeys-set', (e, bindings) => (denyUntrusted(e) ? { ok: false, error: 'untrusted sender' } : applyHotkeys(bindings || {})));
 
-// Automation IPC handlers
-ipcMain.handle('automation-get', (e) => (denyUntrusted(e) ? undefined : ({
-  ...state.automation,
-  currentSiteUrl: mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents.getURL() : '',
-})));
-
-ipcMain.handle('automation-set', (e, updates) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!updates || typeof updates !== 'object') return { ok: false };
-  if (typeof updates.enabled === 'boolean') state.automation.enabled = updates.enabled;
-  if (typeof updates.autoAllowAll === 'boolean') state.automation.autoAllowAll = updates.autoAllowAll;
-  if (typeof updates.showOnScreenWidget === 'boolean') state.automation.showOnScreenWidget = updates.showOnScreenWidget;
-  if (updates.actions && typeof updates.actions === 'object') {
-    state.automation.actions = { ...state.automation.actions, ...updates.actions };
-  }
-  if (updates.sites && typeof updates.sites === 'object') {
-    // 站点键必须是合法 hostname: 脏键会被持久化并在设置页渲染 (评审 P0-3 的 XSS 链)
-    state.automation.sites = Object.fromEntries(
-      Object.entries(updates.sites).filter(([k]) => isValidHostname(k)).map(([k, v]) => [k.toLowerCase(), !!v])
-    );
-  }
-  if (updates.siteActions && typeof updates.siteActions === 'object') {
-    state.automation.siteActions = Object.fromEntries(
-      Object.entries(updates.siteActions).filter(([k]) => isValidHostname(k)).map(([k, v]) => [k.toLowerCase(), (v && typeof v === 'object') ? v : {}])
-    );
-  }
-  saveState();
-  buildTrayMenu();
-  notifyWebContentsAutomationChange();
-  return { ok: true, state: state.automation };
-});
-
-ipcMain.handle('automation-toggle-site', (e, hostname, enabled) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!isValidHostname(hostname)) return { ok: false, error: 'Invalid hostname' };
-  const norm = hostname.toLowerCase();
-  if (typeof enabled === 'boolean') {
-    state.automation.sites[norm] = enabled;
-  } else {
-    const current = isSiteAutomationAllowed(norm);
-    state.automation.sites[norm] = !current;
-  }
-  saveState();
-  buildTrayMenu();
-  notifyWebContentsAutomationChange();
-  return { ok: true, allowed: isSiteAutomationAllowed(norm), sites: state.automation.sites };
-});
-
-ipcMain.handle('automation-set-site-action', (e, hostname, actionKey, enabled) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!isValidHostname(hostname) || state.automation.actions[actionKey] === undefined) return { ok: false, error: 'Unknown site or action' };
-  const norm = String(hostname).toLowerCase();
-  state.automation.siteActions[norm] = { ...(state.automation.siteActions[norm] || {}), [actionKey]: !!enabled };
-  saveState();
-  buildTrayMenu();
-  notifyWebContentsAutomationChange();
-  return { ok: true, siteActions: state.automation.siteActions };
-});
-
-ipcMain.handle('automation-set-action', (e, actionKey, enabled) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (state.automation.actions[actionKey] !== undefined) {
-    state.automation.actions[actionKey] = !!enabled;
-    saveState();
-    buildTrayMenu();
-    notifyWebContentsAutomationChange();
-    return { ok: true, actions: state.automation.actions };
-  }
-  return { ok: false, error: 'Unknown action' };
-});
-
 ipcMain.handle('open-settings', (e, tab) => {
   if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
   openHotkeySettings(tab);
@@ -2144,8 +1880,7 @@ ipcMain.handle('account:get-state', (e) => (denyUntrusted(e) ? undefined : ({
   profiles: state.profiles,
   activeProfileId: state.activeProfileId,
   dockPinned: !!(state.ui && state.ui.dockPinned),
-  accountGroups: state.accountGroups || ['默认群组'],
-  feishu: maskFeishuConfig(state.feishu),
+  accountGroups: state.accountGroups || ['Default'],
 })));
 
 ipcMain.handle('dock:set-pinned', (e, { pinned }) => {
@@ -2198,63 +1933,6 @@ ipcMain.handle('account:update-meta', (e, { id, name, group, purpose, usagePerce
   return { ok: true, profile: p };
 });
 
-// 飞书配置发给页面前把 App Secret 换成占位符 (审查 M5)
-function maskFeishuConfig(cfg) {
-  const c = cfg || defaultFeishuConfig();
-  return { ...c, appSecret: c.appSecret ? FEISHU_SECRET_MASK : '', hasAppSecret: !!c.appSecret };
-}
-
-ipcMain.handle('feishu:get-config', (e) => {
-  if (denyUntrusted(e)) return undefined;
-  return maskFeishuConfig(state.feishu);
-});
-
-ipcMain.handle('feishu:save-config', (e, config) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!config || typeof config !== 'object') return { ok: false, error: 'Invalid config' };
-
-  // 页面回传占位符或未传时保留原 Secret; 传空字符串表示用户主动清除
-  const incoming = { ...config };
-  if (typeof incoming.appSecret !== 'string' || incoming.appSecret === FEISHU_SECRET_MASK) delete incoming.appSecret;
-  delete incoming.hasAppSecret;
-  // 外部 CLI 路径会被当作程序执行, 不接受页面传入 (审查 M2); 设置页本来也不传这个字段
-  delete incoming.customCliPath;
-
-  state.feishu = {
-    ...defaultFeishuConfig(),
-    ...(state.feishu || {}),
-    ...incoming,
-    fieldMap: {
-      ...defaultFeishuConfig().fieldMap,
-      ...((state.feishu && state.feishu.fieldMap) || {}),
-      ...(incoming.fieldMap || {}),
-    },
-  };
-
-  saveState();
-  setupFeishuAutoSync(state.feishu, () => state.profiles, () => {
-    saveState();
-    buildTrayMenu();
-    broadcastAccountChange();
-  });
-  broadcastAccountChange();
-  return { ok: true, feishu: maskFeishuConfig(state.feishu) };
-});
-
-ipcMain.handle('feishu:sync-now', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  try {
-    const res = await executeFeishuSync(state.feishu, state.profiles, () => {
-      saveState();
-      buildTrayMenu();
-      broadcastAccountChange();
-    });
-    return res;
-  } catch (err) {
-    return { ok: false, error: err.message };
-  }
-});
-
 ipcMain.handle('account:rename', (e, { id, name }) => {
   if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
   const p = state.profiles.find((item) => item.id === id);
@@ -2289,15 +1967,6 @@ ipcMain.handle('account:reorder', (e, { orderedIds }) => {
   buildTrayMenu();
   broadcastAccountChange();
 
-  if (state.mihomo && state.mihomo.enabled) {
-    const mm = getMihomoManager();
-    if (mm && mm.isRunning) {
-      mm.reload(state.profiles, state.mihomo.cachedProxies)
-        .then(() => applyProxySettings())
-        .catch((e) => console.warn('[Mihomo] Reload on account reorder failed:', e));
-    }
-  }
-
   return { ok: true };
 });
 
@@ -2306,19 +1975,15 @@ ipcMain.handle('account:sort-by-reset-time', (e) => {
   if (!Array.isArray(state.profiles) || state.profiles.length === 0) {
     return { ok: false, error: 'No profiles' };
   }
-  sortProfilesByResetTime(state.profiles);
+  state.profiles.sort((a, b) => {
+    const ta = Date.parse(String((a && a.tokenResetAt) || '').replace(/-/g, '/')) || Number.MAX_SAFE_INTEGER;
+    const tb = Date.parse(String((b && b.tokenResetAt) || '').replace(/-/g, '/')) || Number.MAX_SAFE_INTEGER;
+    if (ta !== tb) return ta - tb;
+    return String((a && a.name) || '').localeCompare(String((b && b.name) || ''));
+  });
   saveState();
   buildTrayMenu();
   broadcastAccountChange();
-
-  if (state.mihomo && state.mihomo.enabled) {
-    const mm = getMihomoManager();
-    if (mm && mm.isRunning) {
-      mm.reload(state.profiles, state.mihomo.cachedProxies)
-        .then(() => applyProxySettings())
-        .catch((err) => console.warn('[Mihomo] Reload on reset-time sort failed:', err));
-    }
-  }
 
   return { ok: true, profiles: state.profiles };
 });
@@ -2364,7 +2029,6 @@ ipcMain.handle('account:delete', async (e, { id }) => {
   const wasActive = state.activeProfileId === id;
   state.profiles.splice(idx, 1);
   if (state.windowByProfile) delete state.windowByProfile[id];
-  pruneProfilePorts();
   if (wasActive) state.activeProfileId = state.profiles[0].id;
   saveState();
   buildTrayMenu();
@@ -2386,780 +2050,7 @@ ipcMain.handle('account:delete', async (e, { id }) => {
     showWindowSafely(mainWindow);
   }
 
-  if (state.mihomo && state.mihomo.enabled) {
-    const mm = getMihomoManager();
-    if (mm && mm.isRunning) {
-      mm.reload(state.profiles, state.mihomo.cachedProxies)
-        .then(() => applyProxySettings())
-        .catch((e) => console.warn('[Mihomo] Reload on account delete failed:', e));
-    }
-  }
-
   return { ok: true };
-});
-
-// 网络与代理配置 IPC handlers
-ipcMain.handle('proxy-get', (e) => {
-  if (denyUntrusted(e)) return undefined;
-  return state.proxy || defaultProxy();
-});
-
-ipcMain.handle('proxy-set', async (e, config) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!config || typeof config !== 'object') return { ok: false, error: 'Invalid proxy configuration' };
-  // 字段级校验: host/type/port 将被拼进 proxyRules, 脏值可注入额外代理规则 (评审 P2)
-  if (config.mode === 'custom') {
-    if (!['http', 'https', 'socks5'].includes(String(config.type || 'http'))) return { ok: false, error: 'Invalid proxy type' };
-    const port = Number(config.port);
-    if (!Number.isInteger(port) || port < 1 || port > 65535) return { ok: false, error: 'Invalid proxy port' };
-    const host = String(config.host || '');
-    const isIp = /^(\d{1,3}\.){3}\d{1,3}$/.test(host);
-    if (!isIp && !isValidHostname(host) && host !== 'localhost') return { ok: false, error: 'Invalid proxy host' };
-    config = { ...config, port };
-  }
-  state.proxy = {
-    ...defaultProxy(),
-    ...config,
-  };
-  saveState();
-  await applyProxySettings();
-  // 可见窗口立即重载生效; 隐藏窗口打脏标记, 下次 show 时再重载 (评审 P1-12)
-  for (const win of profileWindows.values()) {
-    if (win && !win.isDestroyed()) {
-      if (win.isVisible()) win.webContents.reload();
-      else markWindowNavPending(win, 'reload');
-    }
-  }
-  if (quickWindow && !quickWindow.isDestroyed()) {
-    if (quickWindow.isVisible()) quickWindow.webContents.reload();
-    else markWindowNavPending(quickWindow, 'reload');
-  }
-  return { ok: true };
-});
-
-
-// 内置 Mihomo 智能代理分流 IPC handlers
-ipcMain.handle('mihomo:get-config', (e) => {
-  if (denyUntrusted(e)) return undefined;
-  const mm = getMihomoManager();
-  return {
-    ...(state.mihomo || defaultMihomoConfig()),
-    isRunning: mm ? mm.isRunning : false,
-    portMap: mm ? mm.portMap : {},
-    executablePath: mm ? mm.findExecutable() : null,
-    nodeCount: (state.mihomo && Array.isArray(state.mihomo.cachedProxies)) ? state.mihomo.cachedProxies.length : 0,
-  };
-});
-
-ipcMain.handle('mihomo:choose-local-yaml', async (e) => {
-  if (denyUntrusted(e)) return { canceled: true };
-  const senderWin = BrowserWindow.fromWebContents(e.sender);
-  const res = await dialog.showOpenDialog(senderWin || hotkeyWindow || mainWindow, {
-    title: '选择 Clash / Mihomo 本地 YAML 节点文件',
-    filters: [
-      { name: 'Clash YAML 配置文件 (*.yaml;*.yml)', extensions: ['yaml', 'yml'] },
-      { name: '所有文件 (*.*)', extensions: ['*'] },
-    ],
-    properties: ['openFile'],
-  });
-  if (res.canceled || !res.filePaths || res.filePaths.length === 0) {
-    return { canceled: true };
-  }
-  const filePath = res.filePaths[0];
-  const defaultName = path.basename(filePath, path.extname(filePath));
-  return { canceled: false, filePath, defaultName };
-});
-
-ipcMain.handle('mihomo:choose-custom-bin', async (e) => {
-  if (denyUntrusted(e)) return { canceled: true };
-  const senderWin = BrowserWindow.fromWebContents(e.sender);
-  const isWin = process.platform === 'win32';
-  const res = await dialog.showOpenDialog(senderWin || hotkeyWindow || mainWindow, {
-    title: '选择 Mihomo 二进制内核可执行文件',
-    filters: [
-      { name: 'Mihomo 可执行程序', extensions: isWin ? ['exe'] : ['*'] },
-      { name: '所有文件 (*.*)', extensions: ['*'] },
-    ],
-    properties: ['openFile'],
-  });
-  if (res.canceled || !res.filePaths || res.filePaths.length === 0) {
-    return { canceled: true };
-  }
-  const chosenPath = res.filePaths[0];
-  state.mihomo = state.mihomo || defaultMihomoConfig();
-  state.mihomo.customBinPath = chosenPath;
-  saveState();
-  const mm = getMihomoManager();
-  mm.binPath = chosenPath;
-  return { ok: true, path: chosenPath };
-});
-
-ipcMain.handle('mihomo:clear-custom-bin', async (e) => {
-  if (denyUntrusted(e)) return { ok: false };
-  state.mihomo = state.mihomo || defaultMihomoConfig();
-  state.mihomo.customBinPath = '';
-  saveState();
-  const mm = getMihomoManager();
-  mm.binPath = '';
-  return { ok: true };
-});
-
-ipcMain.handle('mihomo:add-source', async (e, payload) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const { type, name, target } = payload || {};
-  if (!target || typeof target !== 'string' || !target.trim()) {
-    return { ok: false, error: '目标链接或文件路径不能为空' };
-  }
-  const cleanTarget = target.trim();
-  const cleanType = type === 'file' ? 'file' : 'url';
-  const cleanName = (typeof name === 'string' && name.trim())
-    ? name.trim()
-    : (cleanType === 'file' ? path.basename(cleanTarget, path.extname(cleanTarget)) : '新订阅');
-
-  const mm = getMihomoManager();
-  const sourceId = 'src_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-  let initialProxies = [];
-  let nodeCount = 0;
-  let subInfo = null;
-
-  if (cleanType === 'file') {
-    const parsed = mm.parseLocalYaml(cleanTarget);
-    if (!parsed.ok) {
-      return { ok: false, error: parsed.error };
-    }
-    initialProxies = parsed.proxies || [];
-    nodeCount = parsed.nodeCount || 0;
-  } else {
-    const subRes = await mm.fetchSubscription(cleanTarget, sourceId);
-    if (!subRes.ok) {
-      return { ok: false, error: subRes.error };
-    }
-    initialProxies = subRes.proxies || [];
-    nodeCount = subRes.nodeCount || 0;
-    subInfo = subRes.subInfo;
-  }
-
-  const newSource = {
-    id: sourceId,
-    type: cleanType,
-    name: cleanName,
-    target: cleanTarget,
-    enabled: true,
-    nodeCount,
-    updatedAt: new Date().toISOString(),
-    cachedProxies: initialProxies,
-    subscriptionUserinfo: (subInfo && subInfo.subscriptionUserinfo) || '',
-  };
-
-  if (!Array.isArray(state.mihomo.sources)) {
-    state.mihomo.sources = [];
-  }
-  state.mihomo.sources.push(newSource);
-  const merged = await refreshMihomoMergedProxiesAndReload(true);
-
-  return {
-    ok: true,
-    source: newSource,
-    totalNodes: merged.length,
-    portMap: mm.portMap,
-  };
-});
-
-ipcMain.handle('mihomo:update-source', async (e, payload) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const { sourceId, updates } = payload || {};
-  if (!sourceId || !Array.isArray(state.mihomo.sources)) {
-    return { ok: false, error: '未找到指定源' };
-  }
-  const idx = state.mihomo.sources.findIndex(s => s && s.id === sourceId);
-  if (idx === -1) return { ok: false, error: '指定源不存在' };
-
-  const src = state.mihomo.sources[idx];
-  if (updates) {
-    if (typeof updates.name === 'string' && updates.name.trim()) {
-      src.name = updates.name.trim();
-    }
-    if (typeof updates.enabled === 'boolean') {
-      src.enabled = updates.enabled;
-    }
-    if (typeof updates.target === 'string' && updates.target.trim() && updates.target.trim() !== src.target) {
-      src.target = updates.target.trim();
-      const mm = getMihomoManager();
-      if (src.type === 'file') {
-        const parsed = mm.parseLocalYaml(src.target);
-        if (parsed.ok) {
-          src.cachedProxies = parsed.proxies || [];
-          src.nodeCount = parsed.nodeCount || 0;
-          src.updatedAt = new Date().toISOString();
-        }
-      } else {
-        const subRes = await mm.fetchSubscription(src.target, src.id);
-        if (subRes.ok) {
-          src.cachedProxies = subRes.proxies || [];
-          src.nodeCount = subRes.nodeCount || 0;
-          src.updatedAt = new Date().toISOString();
-        }
-      }
-    }
-  }
-
-  const merged = await refreshMihomoMergedProxiesAndReload(true);
-  const mm = getMihomoManager();
-  return { ok: true, source: src, totalNodes: merged.length, portMap: mm.portMap };
-});
-
-ipcMain.handle('mihomo:remove-source', async (e, sourceId) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!sourceId || !Array.isArray(state.mihomo.sources)) {
-    return { ok: false, error: '未找到指定源' };
-  }
-  const idx = state.mihomo.sources.findIndex(s => s && s.id === sourceId);
-  if (idx === -1) return { ok: false, error: '指定源不存在' };
-
-  state.mihomo.sources.splice(idx, 1);
-  const merged = await refreshMihomoMergedProxiesAndReload(true);
-  const mm = getMihomoManager();
-  return { ok: true, totalNodes: merged.length, portMap: mm.portMap };
-});
-
-ipcMain.handle('mihomo:sync-source', async (e, sourceId) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!sourceId || !Array.isArray(state.mihomo.sources)) {
-    return { ok: false, error: '未找到指定源' };
-  }
-  const src = state.mihomo.sources.find(s => s && s.id === sourceId);
-  if (!src) return { ok: false, error: '指定源不存在' };
-
-  const mm = getMihomoManager();
-  if (src.type === 'file') {
-    const parsed = mm.parseLocalYaml(src.target);
-    if (!parsed.ok) {
-      return { ok: false, error: parsed.error };
-    }
-    src.cachedProxies = parsed.proxies || [];
-    src.nodeCount = parsed.nodeCount || 0;
-    src.updatedAt = new Date().toISOString();
-  } else {
-    const subRes = await mm.fetchSubscription(src.target, src.id);
-    if (!subRes.ok) {
-      return { ok: false, error: subRes.error };
-    }
-    src.cachedProxies = subRes.proxies || [];
-    src.nodeCount = subRes.nodeCount || 0;
-    src.updatedAt = new Date().toISOString();
-    if (subRes.subInfo && subRes.subInfo.subscriptionUserinfo) {
-      src.subscriptionUserinfo = subRes.subInfo.subscriptionUserinfo;
-    }
-  }
-
-  const merged = await refreshMihomoMergedProxiesAndReload(true);
-  const mm2 = getMihomoManager();
-  return { ok: true, source: src, totalNodes: merged.length, portMap: mm2.portMap };
-});
-
-ipcMain.handle('mihomo:sync-all-sources', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!Array.isArray(state.mihomo.sources) || state.mihomo.sources.length === 0) {
-    return { ok: false, error: '尚未添加任何订阅或本地 YAML 源' };
-  }
-
-  const mm = getMihomoManager();
-  const errors = [];
-  let updatedCount = 0;
-
-  for (const src of state.mihomo.sources) {
-    if (!src || src.enabled === false) continue;
-    try {
-      if (src.type === 'file') {
-        const parsed = mm.parseLocalYaml(src.target);
-        if (parsed.ok) {
-          src.cachedProxies = parsed.proxies || [];
-          src.nodeCount = parsed.nodeCount || 0;
-          src.updatedAt = new Date().toISOString();
-          updatedCount++;
-        } else {
-          errors.push(`[${src.name}]: ${parsed.error}`);
-        }
-      } else {
-        const subRes = await mm.fetchSubscription(src.target, src.id);
-        if (subRes.ok) {
-          src.cachedProxies = subRes.proxies || [];
-          src.nodeCount = subRes.nodeCount || 0;
-          src.updatedAt = new Date().toISOString();
-          if (subRes.subInfo && subRes.subInfo.subscriptionUserinfo) {
-            src.subscriptionUserinfo = subRes.subInfo.subscriptionUserinfo;
-          }
-          updatedCount++;
-        } else {
-          errors.push(`[${src.name}]: ${subRes.error}`);
-        }
-      }
-    } catch (err) {
-      errors.push(`[${src.name}]: ${err.message}`);
-    }
-  }
-
-  const merged = await refreshMihomoMergedProxiesAndReload(true);
-  return {
-    ok: errors.length === 0 || updatedCount > 0,
-    updatedCount,
-    totalNodes: merged.length,
-    errors: errors.length > 0 ? errors : null,
-    sources: state.mihomo.sources,
-    portMap: mm.portMap,
-  };
-});
-
-ipcMain.handle('mihomo:set-config', async (e, cfg) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!cfg || typeof cfg !== 'object') return { ok: false, error: 'Invalid configuration' };
-
-  const prevState = state.mihomo ? { ...state.mihomo } : defaultMihomoConfig();
-  const prevEnabled = !!prevState.enabled;
-  // 只接受页面真正需要修改的字段 (2026-11-22 审查 M2): 内核路径只能经"指定内核"对话框设置,
-  // 端口分配表只由主进程维护, 订阅源走各自的接口; 其余字段一律忽略
-  const safeCfg = {};
-  if (typeof cfg.enabled === 'boolean') safeCfg.enabled = cfg.enabled;
-  if (typeof cfg.strictIsolation === 'boolean') safeCfg.strictIsolation = cfg.strictIsolation;
-  const autoUpd = parseInt(cfg.autoUpdateInterval, 10);
-  if (autoUpd >= 1 && autoUpd <= 720) safeCfg.autoUpdateInterval = autoUpd;
-  const basePort = parseInt(cfg.basePort, 10);
-  if (basePort >= 1024 && basePort <= 65000) safeCfg.basePort = basePort;
-  state.mihomo = {
-    ...defaultMihomoConfig(),
-    ...prevState,
-    ...safeCfg,
-    portByProfile: prevState.portByProfile || {},
-  };
-  if (typeof safeCfg.strictIsolation !== 'undefined') state.mihomo.strictIsolation = safeCfg.strictIsolation === true;
-  if (safeCfg.basePort !== undefined && safeCfg.basePort !== prevState.basePort) {
-    // 起始端口改了: 按当前账号顺序重新固定一遍
-    state.mihomo.portByProfile = {};
-    for (const p of state.profiles || []) ensureProfilePort(p.id);
-  }
-
-  const mm = getMihomoManager();
-  if (state.mihomo.enabled) {
-    // 确保使用最新合并的源节点
-    const merged = mm.mergeSourceProxies(state.mihomo.sources);
-    if (merged && merged.length > 0) {
-      state.mihomo.cachedProxies = merged;
-    }
-    let coreRes = null;
-    if (!mm.isRunning) {
-      coreRes = await mm.start(state.profiles, state.mihomo.cachedProxies);
-    } else {
-      coreRes = await mm.reload(state.profiles, state.mihomo.cachedProxies);
-    }
-    if (!coreRes || !coreRes.ok) {
-      // 启动/重载失败时不保存假启用状态，直接回滚并透传真实错误
-      state.mihomo.enabled = prevEnabled;
-      saveState();
-      return {
-        ok: false,
-        error: (coreRes && coreRes.error) || 'Mihomo 内核启动失败，请检查 mihomo.log',
-        isRunning: mm.isRunning,
-        portMap: mm.portMap,
-      };
-    }
-  } else if (prevEnabled && !state.mihomo.enabled) {
-    mm.stop();
-  }
-
-  saveState();
-  await applyProxySettings();
-
-  // 同步重载可见窗口（隐藏窗口打脏标记），确保网页即时切至独立 Mihomo 端口或恢复常规代理
-  for (const win of profileWindows.values()) {
-    if (win && !win.isDestroyed()) {
-      if (win.isVisible()) win.webContents.reload();
-      else markWindowNavPending(win, 'reload');
-    }
-  }
-  if (quickWindow && !quickWindow.isDestroyed()) {
-    if (quickWindow.isVisible()) quickWindow.webContents.reload();
-    else markWindowNavPending(quickWindow, 'reload');
-  }
-
-  return { ok: true, isRunning: mm.isRunning, portMap: mm.portMap };
-});
-
-ipcMain.handle('mihomo:sync-subscription', async (e, urlToSync) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const targetUrl = typeof urlToSync === 'string' && urlToSync.trim() ? urlToSync.trim() : (state.mihomo && state.mihomo.subscriptionUrl);
-  if (!targetUrl) return { ok: false, error: '请先填写有效的机场订阅 URL' };
-
-  const mm = getMihomoManager();
-  const subRes = await mm.fetchSubscription(targetUrl);
-  if (!subRes.ok) {
-    return { ok: false, error: subRes.error };
-  }
-
-  state.mihomo = {
-    ...defaultMihomoConfig(),
-    ...(state.mihomo || {}),
-    subscriptionUrl: targetUrl,
-    lastUpdated: new Date().toISOString(),
-    cachedProxies: subRes.proxies || [],
-  };
-  saveState();
-
-  // 若已开启，自动热更新内核配置
-  if (state.mihomo.enabled) {
-    if (mm.isRunning) {
-      await mm.reload(state.profiles, state.mihomo.cachedProxies);
-    } else {
-      await mm.start(state.profiles, state.mihomo.cachedProxies);
-    }
-    await applyProxySettings();
-  }
-
-  return {
-    ok: true,
-    nodeCount: subRes.proxies.length,
-    proxies: subRes.proxies,
-    subInfo: subRes.subInfo
-  };
-});
-
-ipcMain.handle('mihomo:get-nodes', (e) => {
-  if (denyUntrusted(e)) return undefined;
-  return (state.mihomo && Array.isArray(state.mihomo.cachedProxies)) ? state.mihomo.cachedProxies : [];
-});
-
-ipcMain.handle('mihomo:test-delay', async (e, proxyName) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const mm = getMihomoManager();
-  if (!mm || !mm.isRunning) return { ok: false, error: 'Mihomo 内核未运行' };
-  return mm.testNodeDelay(proxyName);
-});
-
-ipcMain.handle('mihomo:restart-kernel', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const mm = getMihomoManager();
-  if (!mm) return { ok: false, error: 'Mihomo 管理器未初始化' };
-  const res = await mm.restart(state.profiles, (state.mihomo && state.mihomo.cachedProxies) || []);
-  if (res && res.ok) {
-    await applyProxySettings();
-  }
-  return res;
-});
-
-ipcMain.handle('mihomo:stop-kernel', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const mm = getMihomoManager();
-  if (!mm) return { ok: false, error: 'Mihomo 管理器未初始化' };
-  mm.stop();
-  if (state.mihomo) state.mihomo.enabled = false;
-  saveState();
-  await applyProxySettings();
-  return { ok: true };
-});
-
-ipcMain.handle('mihomo:start-kernel', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const mm = getMihomoManager();
-  if (!mm) return { ok: false, error: 'Mihomo 管理器未初始化' };
-  if (state.mihomo) state.mihomo.enabled = true;
-  saveState();
-  const res = await mm.start(state.profiles, (state.mihomo && state.mihomo.cachedProxies) || []);
-  if (res && res.ok) {
-    await applyProxySettings();
-  }
-  return res;
-});
-
-ipcMain.handle('account:set-proxy-queue', async (e, payload) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const { profileId, proxyQueue, proxyStrategy, proxyMode, proxyCustom } = payload || {};
-  if (!profileId || typeof profileId !== 'string') return { ok: false, error: 'Invalid profileId' };
-
-  const targetProf = state.profiles.find((p) => p.id === profileId);
-  if (!targetProf) return { ok: false, error: 'Profile not found' };
-
-  targetProf.proxyQueue = Array.isArray(proxyQueue) ? proxyQueue.filter((n) => typeof n === 'string' && n.trim()) : [];
-  if (['fallback', 'url-test', 'load-balance', 'select'].includes(proxyStrategy)) {
-    targetProf.proxyStrategy = proxyStrategy;
-  }
-  if (['inherit', 'system', 'mihomo', 'direct', 'custom'].includes(proxyMode)) {
-    targetProf.proxyMode = proxyMode;
-  }
-  if (proxyCustom && typeof proxyCustom === 'object') {
-    targetProf.proxyCustom = {
-      type: ['http', 'socks5'].includes(proxyCustom.type) ? proxyCustom.type : 'http',
-      host: typeof proxyCustom.host === 'string' && proxyCustom.host.trim() ? proxyCustom.host.trim() : '127.0.0.1',
-      port: parseInt(proxyCustom.port, 10) || 7897,
-    };
-  }
-  saveState();
-
-  const mm = getMihomoManager();
-  if (state.mihomo && state.mihomo.enabled && mm && mm.isRunning) {
-    await mm.reload(state.profiles, state.mihomo.cachedProxies);
-  }
-
-  // 重新应用该账号的分区代理
-  const s = session.fromPartition(partitionFor(profileId));
-  await applyProxyToSession(s, profileId);
-
-  broadcastAccountChange();
-  return { ok: true, profile: targetProf };
-});
-
-async function importConfigFromFile(filePath, parentWin = null) {
-  try {
-    // 读取、校验大小、解析与解密在 src/backup.js (2026-11-22 main.js 拆分 第 5 步)
-    const read = await backupService.readBackupFile(filePath, parentWin);
-    if (!read.parsed) return read.result;
-    const { parsed, wasEncrypted } = read;
-
-    // 账号 id 只接受安全字符并去重 (审查 H2)
-    const seenIds = new Set();
-    let skippedProfiles = 0;
-    const importedProfiles = (Array.isArray(parsed.profiles) ? parsed.profiles : []).filter((p) => {
-      if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !SAFE_ID_RE.test(p.id) || seenIds.has(p.id)) {
-        skippedProfiles++;
-        return false;
-      }
-      seenIds.add(p.id);
-      return true;
-    });
-    if (importedProfiles.length === 0) {
-      return { ok: false, error: '文件中未检测到有效的 profiles 账号列表' };
-    }
-
-    // 导入前为当前已有 state 文件做安全备份
-    try {
-      const curStatePath = statePath();
-      if (fs.existsSync(curStatePath)) {
-        fs.copyFileSync(curStatePath, path.join(app.getPath('userData'), `app-state.pre-import-${Date.now()}.bak`));
-      }
-    } catch (bakErr) {
-      console.warn('[Config] Failed to create pre-import backup:', bakErr);
-    }
-
-    // 审查 M6: 记下导入前的账号与当前窗口所属账号, 导入后据此收尾
-    const previousIds = new Set((state.profiles || []).map((p) => p && p.id).filter(Boolean));
-    let mainWinProfileId = null;
-    for (const [pid, w] of profileWindows) if (w === mainWindow) mainWinProfileId = pid;
-
-    // 1. 恢复 profiles
-    state.profiles = importedProfiles;
-
-    // 2. 恢复 accountGroups
-    if (Array.isArray(parsed.accountGroups)) {
-      const groups = parsed.accountGroups
-        .filter((g) => typeof g === 'string' && g.trim() && g.length <= 64)
-        .map((g) => g.trim());
-      if (groups.length > 0) state.accountGroups = groups;
-    }
-
-    // 3. Mihomo: 只接受开关、轮询间隔、严格隔离与订阅源; 内核路径与端口保留本机值
-    const localMihomo = { ...defaultMihomoConfig(), ...(state.mihomo || {}) };
-    const rawMihomo = (parsed.mihomo && typeof parsed.mihomo === 'object') ? parsed.mihomo : {};
-    const importedSources = pickImportedSources(
-      Array.isArray(parsed.mihomoSources) ? parsed.mihomoSources : rawMihomo.sources,
-      localMihomo.sources
-    );
-    state.mihomo = localMihomo;
-    if (typeof rawMihomo.enabled === 'boolean') state.mihomo.enabled = rawMihomo.enabled;
-    if (typeof rawMihomo.strictIsolation === 'boolean') state.mihomo.strictIsolation = rawMihomo.strictIsolation;
-    const autoUpd = parseInt(rawMihomo.autoUpdateInterval, 10);
-    if (autoUpd >= 1 && autoUpd <= 720) state.mihomo.autoUpdateInterval = autoUpd;
-    if (importedSources) state.mihomo.sources = importedSources;
-
-    // 若 profiles 包含使用 mihomo 代理模式的账号或包含 sources，自动确保 mihomo 开关就绪
-    const hasMihomoProfile = importedProfiles.some((p) => p && p.proxyMode === 'mihomo');
-    if (hasMihomoProfile || (importedSources && importedSources.length > 0)) {
-      state.mihomo.enabled = true;
-    }
-
-    // 4. 恢复全局 proxy
-    const pickedProxy = pickImportedProxy(parsed.proxy);
-    if (pickedProxy) state.proxy = { ...defaultProxy(), ...(state.proxy || {}), ...pickedProxy };
-
-    // 5. 恢复飞书多维表格同步配置 (不导入本机 CLI 路径)
-    if (parsed.feishu && typeof parsed.feishu === 'object') {
-      state.feishu = pickImportedFeishu(parsed.feishu, state.feishu);
-      setupFeishuAutoSync(state.feishu, () => state.profiles, () => {
-        saveState();
-        buildTrayMenu();
-        broadcastAccountChange();
-      });
-    }
-
-    // 6. 恢复外观与语言偏好（若存在）; ui 只接受已知字段且类型一致
-    if (typeof parsed.theme === 'string' && ['dark', 'light'].includes(parsed.theme)) {
-      state.theme = parsed.theme;
-    }
-    if (typeof parsed.locale === 'string' && ['zh-CN', 'en'].includes(parsed.locale)) {
-      state.locale = parsed.locale;
-    }
-    if (parsed.ui && typeof parsed.ui === 'object') {
-      const defUi = defaultState().ui || {};
-      const nextUi = { ...(state.ui || {}) };
-      for (const [k, v] of Object.entries(parsed.ui)) {
-        if (Object.prototype.hasOwnProperty.call(defUi, k) && typeof v === typeof defUi[k]) nextUi[k] = v;
-      }
-      state.ui = nextUi;
-    }
-
-    // 7. 恢复或校验 activeProfileId
-    if (parsed.activeProfileId && state.profiles.some((p) => p && p.id === parsed.activeProfileId)) {
-      state.activeProfileId = parsed.activeProfileId;
-    } else if (!state.profiles.some((p) => p && p.id === state.activeProfileId)) {
-      state.activeProfileId = state.profiles[0] ? state.profiles[0].id : 'default';
-    }
-
-    state = replaceState(sanitizeAndMergeState(state));
-    // 导入新增的账号立即挂上权限拦截与下载处理 (审查 M1)
-    for (const p of state.profiles) ensureSessionHandlers(p.id);
-    pruneProfilePorts();
-    for (const p of state.profiles) ensureProfilePort(p.id);
-    saveState();
-
-    // 8. 审查 M6: 导入后不再存在的账号, 关闭其窗口、弹窗与快捷窗口。
-    // 其会话数据目录保留在磁盘上 (重新导入旧备份时可恢复), 不自动删除。
-    const currentIds = new Set(state.profiles.map((p) => p.id));
-    const removedIds = [...previousIds].filter((id) => !currentIds.has(id));
-    for (const id of removedIds) {
-      closeChildWindows(id);
-      const w = profileWindows.get(id);
-      if (w && !w.isDestroyed()) {
-        w.removeAllListeners('close');
-        w.close();
-      }
-      profileWindows.delete(id);
-      if (w) pendingWindowNav.delete(w);
-    }
-    if (quickWindowProfileId && !currentIds.has(quickWindowProfileId)) destroyQuickWindow();
-
-    // 9. 恢复各账号会话 Cookie: 只写入导入后仍存在的账号, 并校验每条 Cookie
-    let restoredSessionCount = 0;
-    let totalCookiesInjected = 0;
-    if (parsed.sessions && typeof parsed.sessions === 'object') {
-      for (const [profId, cookies] of Object.entries(parsed.sessions)) {
-        if (!currentIds.has(profId) || !Array.isArray(cookies) || cookies.length === 0) continue;
-        try {
-          const ses = session.fromPartition(partitionFor(profId));
-          for (const c of cookies.slice(0, 5000)) {
-            if (!c || typeof c.name !== 'string' || !c.name || c.name.length > 4096) continue;
-            if (typeof c.value !== 'string' || c.value.length > 16384) continue;
-            const domain = String(c.domain || '');
-            if (!COOKIE_DOMAIN_RE.test(domain)) continue;
-            const cookiePath = typeof c.path === 'string' && c.path.startsWith('/') ? c.path : '/';
-            try {
-              const protocol = c.secure ? 'https' : 'http';
-              const url = `${protocol}://${domain.replace(/^\./, '')}${cookiePath}`;
-              await ses.cookies.set({
-                url,
-                name: c.name,
-                value: c.value,
-                domain,
-                path: cookiePath,
-                secure: !!c.secure,
-                httpOnly: !!c.httpOnly,
-                expirationDate: typeof c.expirationDate === 'number' ? c.expirationDate : undefined,
-                sameSite: COOKIE_SAMESITE.includes(c.sameSite) ? c.sameSite : 'unspecified',
-              });
-              totalCookiesInjected++;
-            } catch (_) {}
-          }
-          await ses.cookies.flushStore().catch(() => {});
-          restoredSessionCount++;
-        } catch (sErr) {
-          console.warn(`[ConfigImport] Failed to restore cookies for profile ${profId}:`, sErr);
-        }
-      }
-    }
-
-    // 10. 重新聚合节点池并热载 Mihomo 内核 (合并各订阅源及本地 YAML 节点)
-    try {
-      if (state.mihomo && Array.isArray(state.mihomo.sources) && state.mihomo.sources.length > 0) {
-        await refreshMihomoMergedProxiesAndReload(true);
-      }
-    } catch (reloadErr) {
-      console.warn('[Config] Error refreshing mihomo proxies after import:', reloadErr);
-    }
-
-    // 11. 重新应用各账号代理
-    for (const prof of state.profiles) {
-      try {
-        const ses = session.fromPartition(partitionFor(prof.id));
-        applyProxyToSession(ses, prof.id);
-      } catch {}
-    }
-
-    buildTrayMenu();
-    broadcastAccountChange();
-    broadcastThemeChange();
-
-    // 12. 让前台窗口与导入后的活动账号一致 (此前可能仍显示旧账号的窗口)
-    const targetId = state.activeProfileId;
-    if (!mainWindow || mainWindow.isDestroyed() || removedIds.includes(mainWinProfileId)) {
-      mainWindow = getOrCreateProfileWindow(targetId);
-      showWindowSafely(mainWindow);
-    } else if (mainWinProfileId && mainWinProfileId !== targetId) {
-      // switchAccount 在"目标即活动账号且窗口可见"时会直接返回, 先把活动账号还原成当前窗口所属账号
-      state.activeProfileId = mainWinProfileId;
-      switchAccount(targetId);
-    }
-    if (restoredSessionCount > 0 && mainWindow && !mainWindow.isDestroyed()) {
-      try {
-        mainWindow.loadURL(currentSite().url);
-      } catch (_) {}
-    }
-
-    return {
-      ok: true,
-      canceled: false,
-      filePath,
-      encrypted: wasEncrypted,
-      profileCount: state.profiles.length,
-      skippedProfiles,
-      removedProfiles: removedIds.length,
-      restoredSessionCount,
-      totalCookiesInjected,
-      sourceCount: (state.mihomo && state.mihomo.sources && state.mihomo.sources.length) || 0,
-      nodeCount: (state.mihomo && state.mihomo.cachedProxies && state.mihomo.cachedProxies.length) || 0,
-    };
-  } catch (err) {
-    console.error('[Config] Import failed:', err);
-    return { ok: false, error: '导入失败: ' + (err.message || String(err)) };
-  }
-}
-
-async function handleConfigImport(parentWin) {
-  const targetWin = (parentWin && !parentWin.isDestroyed()) ? parentWin : (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null);
-  const openOpts = {
-    title: '导入账号与代理配置备份',
-    filters: [
-      { name: 'JSON 配置文件 (*.json)', extensions: ['json'] },
-      { name: '所有文件 (*.*)', extensions: ['*'] },
-    ],
-    properties: ['openFile'],
-  };
-  const res = targetWin
-    ? await dialog.showOpenDialog(targetWin, openOpts)
-    : await dialog.showOpenDialog(openOpts);
-
-  if (res.canceled || !res.filePaths || res.filePaths.length === 0) {
-    return { canceled: true };
-  }
-
-  return await importConfigFromFile(res.filePaths[0], targetWin);
-}
-
-ipcMain.handle('config:export', async (e, opts) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const senderWin = BrowserWindow.fromWebContents(e.sender);
-  return await handleConfigExport(senderWin, opts);
-});
-
-ipcMain.handle('config:import', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const senderWin = BrowserWindow.fromWebContents(e.sender);
-  return await handleConfigImport(senderWin);
 });
 
 ipcMain.handle('config:open-data-dir', async (e) => {
@@ -3176,7 +2067,7 @@ ipcMain.handle('config:open-data-dir', async (e) => {
 // 主题与外观配置 IPC handlers
 ipcMain.handle('theme-get', (e) => {
   if (denyUntrusted(e)) return undefined;
-  return state.theme || 'dark';
+  return state.theme || 'system';
 });
 
 ipcMain.handle('theme-set', (e, newTheme) => {
@@ -3366,175 +2257,6 @@ ipcMain.handle('google-session-reset', async (e) => {
   const curSes = session.fromPartition(partitionFor(targetId));
   const r1 = await clearGoogleAuthSession(curSes);
   return { ok: r1 };
-});
-
-// ---- 出口 IP 检测与独立出口分配 (2026-11-22) -------------------------------------
-// 计算逻辑在 src/exit-isolation.js, 网络实测在 src/exit-probe.js。
-let lastNodeProbe = null; // { at, results } 仅保存在内存, 用于生成分配方案
-let lastIsolationPlan = null; // { at, plan }
-let exitProbeRunning = false;
-const NODE_PROBE_MAX_AGE_MS = 30 * 60 * 1000;
-
-// 参与出口分配的账号: 显式选了 mihomo, 或跟随全局且全局开启了 Mihomo
-function isMihomoRoutedProfile(p) {
-  if (!p) return false;
-  if (p.proxyMode === 'mihomo') return true;
-  return (!p.proxyMode || p.proxyMode === 'inherit') && !!(state.mihomo && state.mihomo.enabled);
-}
-
-// 检测所有账号的当前出口 (设置页手动检测与定期自动检测共用)
-async function runAccountExitCheck() {
-  if (exitProbeRunning) return { ok: false, busy: true, error: '正在检测中，请稍候' };
-  exitProbeRunning = true;
-  try {
-    const profiles = (state.profiles || []).slice();
-    const results = await mapLimit(profiles, 4, async (p) => {
-      const r = await checkSessionExit(session.fromPartition(partitionFor(p.id)));
-      return { id: p.id, name: p.name || p.id, mode: p.proxyMode || 'inherit', viaMihomo: isMihomoRoutedProfile(p), ...r };
-    });
-    const marked = markSharedExits(results);
-    const okOnes = marked.filter((r) => r.ok);
-    return {
-      ok: true,
-      results: marked,
-      summary: {
-        accounts: marked.length,
-        reachable: okOnes.length,
-        distinctIps: new Set(okOnes.map((r) => r.ip)).size,
-        sharing: okOnes.filter((r) => r.sharedWith.length > 0).length,
-      },
-    };
-  } finally {
-    exitProbeRunning = false;
-  }
-}
-
-// ---- 定期自动检测 (实现在 src/exit-monitor.js) ----------------------------------
-// 启动 2 分钟后首次检测, 之后按设置的间隔; 只在出现新问题时通知, 点击通知打开设置页。
-const exitMonitor = createExitMonitor({
-  getState: () => state,
-  saveState: saveStateDebounced,
-  runCheck: runAccountExitCheck,
-  notify,
-  onOpen: () => openHotkeySettings('tab-mihomo'),
-});
-
-ipcMain.handle('exit:check-accounts', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  const r = await runAccountExitCheck();
-  // 手动检测的结果也计入监控记录 (不通知): 用户已经看到的问题, 之后不会再重复提醒
-  if (r && r.ok) exitMonitor.record(r.results, { silent: true });
-  return r;
-});
-
-ipcMain.handle('exit:monitor-get', (e) => (denyUntrusted(e) ? undefined : exitMonitor.getConfig()));
-
-ipcMain.handle('exit:monitor-set', (e, patch) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!patch || typeof patch !== 'object') return { ok: false, error: 'Invalid settings' };
-  return { ok: true, monitor: exitMonitor.update(patch) };
-});
-
-ipcMain.handle('exit:probe-nodes', async (e) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (exitProbeRunning) return { ok: false, error: '正在检测中，请稍候' };
-  const nodes = (state.mihomo && Array.isArray(state.mihomo.cachedProxies)) ? state.mihomo.cachedProxies : [];
-  if (!nodes.length) return { ok: false, error: '节点池为空，请先同步订阅' };
-  exitProbeRunning = true;
-  const sender = e.sender;
-  try {
-    const res = await probeNodeExits({
-      nodes,
-      dataDir: path.join(app.getPath('userData'), 'mihomo-probe'),
-      binPath: state.mihomo && state.mihomo.customBinPath,
-      controllerPort: ((state.mihomo && state.mihomo.controllerPort) || 19090) + 100,
-      onProgress: (done, total) => {
-        try { if (!sender.isDestroyed()) sender.send('exit:progress', { done, total }); } catch (_) {}
-      },
-    });
-    if (!res.ok) return res;
-    lastNodeProbe = { at: Date.now(), results: res.results };
-    lastIsolationPlan = null;
-    const groups = buildExitGroups(res.results);
-    return {
-      ok: true,
-      results: res.results,
-      summary: {
-        nodes: res.results.length,
-        usable: res.results.filter((r) => r.ok).length,
-        exitIps: groups.size,
-        eligibleAccounts: (state.profiles || []).filter(isMihomoRoutedProfile).length,
-      },
-    };
-  } finally {
-    exitProbeRunning = false;
-  }
-});
-
-ipcMain.handle('exit:plan', (e, opts) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!lastNodeProbe || Date.now() - lastNodeProbe.at > NODE_PROBE_MAX_AGE_MS) {
-    return { ok: false, error: '请先测试全部节点的出口 IP（结果 30 分钟内有效）' };
-  }
-  const accounts = (state.profiles || []).filter(isMihomoRoutedProfile).map((p) => ({
-    id: p.id,
-    name: p.name || p.id,
-    proxyQueue: Array.isArray(p.proxyQueue) ? p.proxyQueue : [],
-  }));
-  if (!accounts.length) return { ok: false, error: '没有使用 Mihomo 的账号' };
-  const backups = Math.max(0, Math.min(5, parseInt(opts && opts.backupsPerAccount, 10) || 2));
-  const plan = planIsolation({ accounts, nodeResults: lastNodeProbe.results, backupsPerAccount: backups });
-  lastIsolationPlan = { at: Date.now(), plan };
-  return { ok: true, plan };
-});
-
-ipcMain.handle('exit:apply', async (e, opts) => {
-  if (denyUntrusted(e)) return { ok: false, error: 'untrusted sender' };
-  if (!lastIsolationPlan || Date.now() - lastIsolationPlan.at > NODE_PROBE_MAX_AGE_MS) {
-    return { ok: false, error: '方案已过期，请重新生成' };
-  }
-  const pool = new Set(((state.mihomo && state.mihomo.cachedProxies) || []).map((n) => n && n.name));
-  const changedIds = [];
-  for (const a of lastIsolationPlan.plan.assignments) {
-    const prof = (state.profiles || []).find((p) => p.id === a.id);
-    if (!prof || !a.changed) continue;
-    // 生成方案后节点池可能已更新: 只写入仍然存在的节点
-    const queue = a.queue.filter((n) => pool.has(n));
-    if (!queue.length) continue;
-    prof.proxyQueue = queue;
-    prof.proxyStrategy = 'fallback'; // 始终用队列里第一个可用节点, 出口稳定
-    changedIds.push(prof.id);
-  }
-  const enableStrict = !!(opts && opts.enableStrict);
-  if (enableStrict && state.mihomo) state.mihomo.strictIsolation = true;
-  saveState();
-
-  const mm = getMihomoManager();
-  if (state.mihomo && state.mihomo.enabled && mm && mm.isRunning) {
-    const r = await mm.reload(state.profiles, state.mihomo.cachedProxies);
-    if (!r || !r.ok) return { ok: false, error: '已保存，但 Mihomo 重载失败: ' + ((r && r.error) || '未知错误') };
-  }
-  await applyProxySettings();
-  // 断开已有连接并刷新页面, 让新出口立即生效 (隐藏窗口等下次显示时再刷新)
-  for (const id of changedIds) {
-    const ses = session.fromPartition(partitionFor(id));
-    if (typeof ses.closeAllConnections === 'function') { try { await ses.closeAllConnections(); } catch (_) {} }
-    const w = profileWindows.get(id);
-    if (w && !w.isDestroyed()) {
-      if (w.isVisible()) w.webContents.reload();
-      else markWindowNavPending(w, 'reload');
-    }
-  }
-  // 这些账号的出口是有意更换的, 清掉旧记录, 避免下次定期检测报"出口变化"
-  if (state.exitMonitor && state.exitMonitor.exits) {
-    for (const id of changedIds) delete state.exitMonitor.exits[id];
-    saveStateDebounced();
-  }
-  // 正在进行中的定期检测是改动前发起的, 结果作废, 避免下一次误报"出口变化" (审查 L5)
-  exitMonitor.invalidate();
-  lastIsolationPlan = null;
-  broadcastAccountChange();
-  return { ok: true, changed: changedIds.length, strictIsolation: !!(state.mihomo && state.mihomo.strictIsolation) };
 });
 
 // 下载文件交互与目录打开 IPC
@@ -3767,7 +2489,7 @@ async function exportChat() {
   const ext = path.extname(filePath).toLowerCase();
   const content =
     ext === '.json' ? exportJSON(data) : ext === '.html' ? exportHTML(data) : exportMarkdown(data);
-  fs.writeFileSync(filePath, content, 'utf8');
+  fs.writeFileSync(filePath, content, { encoding: 'utf8', mode: 0o600 });
   notify(
     'Chat exported',
     `${data.messages.length} messages saved to ${path.basename(filePath)}. Click to open the folder.`,
@@ -3801,14 +2523,6 @@ function scrapeChatViaPreload(win, timeoutMs = 30000) {
 
 // ---- tray -----------------------------------------------------------------
 const prettyHotkey = (acc) => String(acc || '').replace('CommandOrControl', 'Ctrl');
-function setGlobalAutomationAction(actionKey, enabled) {
-  if (state.automation.actions[actionKey] === undefined) return;
-  state.automation.actions[actionKey] = !!enabled;
-  saveState();
-  buildTrayMenu();
-  notifyWebContentsAutomationChange();
-}
-
 function buildTrayMenu() {
   if (!tray) return;
   const lang = state.locale || 'en';
@@ -3887,92 +2601,8 @@ function buildTrayMenu() {
       ],
     },
     {
-      label: t.automationMenu,
-      submenu: [
-        {
-          label: t.masterAutomation(prettyHotkey(state.hotkeys.automation)),
-          type: 'checkbox',
-          checked: state.automation.enabled,
-          click: () => toggleAutomationMaster(),
-        },
-        {
-          label: t.allowAllActions,
-          type: 'checkbox',
-          checked: state.automation.autoAllowAll,
-          click: (item) => {
-            state.automation.autoAllowAll = item.checked;
-            saveState();
-            buildTrayMenu();
-            notifyWebContentsAutomationChange();
-          },
-        },
-        {
-          label: t.thisWebsite,
-          submenu: [
-            {
-              label: t.alwaysAllowOn(currentHostname),
-              type: 'checkbox',
-              checked: !!state.automation.sites[currentHostname.toLowerCase()],
-              click: (item) => {
-                state.automation.sites[currentHostname.toLowerCase()] = item.checked;
-                saveState();
-                buildTrayMenu();
-                notifyWebContentsAutomationChange();
-              },
-            },
-            { type: 'separator' },
-            ...[
-              ['connectors', t.actConnectors, t.hintConnectors],
-              ['file_access', t.actFile, t.hintFile],
-              ['external_links', t.actLinks, t.hintLinks],
-              ['code_execution', t.actCode, t.hintCode],
-              ['media_permissions', t.actMedia, t.hintMedia],
-            ].map(([key, label, hint]) => ({
-              label,
-              type: 'checkbox',
-              checked: state.automation.siteActions[currentHostname.toLowerCase()]?.[key] !== undefined
-                ? !!state.automation.siteActions[currentHostname.toLowerCase()][key]
-                : state.automation.actions[key] === true,
-              toolTip: hint,
-              click: (item) => {
-                const host = currentHostname.toLowerCase();
-                state.automation.siteActions[host] = { ...(state.automation.siteActions[host] || {}), [key]: item.checked };
-                saveState();
-                buildTrayMenu();
-                notifyWebContentsAutomationChange();
-              },
-            })),
-          ],
-        },
-        {
-          label: t.whatCanBeAutoApproved,
-          submenu: [
-            { label: t.actConnectors, type: 'checkbox', checked: !!state.automation.actions.connectors, click: (item) => setGlobalAutomationAction('connectors', item.checked) },
-            { label: t.actFile, type: 'checkbox', checked: !!state.automation.actions.file_access, click: (item) => setGlobalAutomationAction('file_access', item.checked) },
-            { label: t.actLinks, type: 'checkbox', checked: !!state.automation.actions.external_links, click: (item) => setGlobalAutomationAction('external_links', item.checked) },
-            { label: t.actCode, type: 'checkbox', checked: !!state.automation.actions.code_execution, click: (item) => setGlobalAutomationAction('code_execution', item.checked) },
-            { label: t.actMedia, type: 'checkbox', checked: !!state.automation.actions.media_permissions, click: (item) => setGlobalAutomationAction('media_permissions', item.checked) },
-          ],
-        },
-        { type: 'separator' },
-        {
-          label: t.showOnScreenWidget,
-          type: 'checkbox',
-          checked: state.automation.showOnScreenWidget,
-          click: (item) => {
-            state.automation.showOnScreenWidget = item.checked;
-            saveState();
-            buildTrayMenu();
-            notifyWebContentsAutomationChange();
-          },
-        },
-        { label: t.settingsKeybinds, click: openHotkeySettings },
-      ],
-    },
-    {
       label: t.sessionTools,
       submenu: [
-        { label: t.saveClipboard, click: saveClipboardAsFile },
         { label: t.exportChat(prettyHotkey(state.hotkeys.export)), click: exportChat },
         { type: 'separator' },
         { label: t.muteMic(prettyHotkey(state.hotkeys.mic)), click: toggleMic },
@@ -3984,9 +2614,6 @@ function buildTrayMenu() {
       label: t.preferencesMenu,
       submenu: [
         { label: t.customizeHotkeys, click: () => openHotkeySettings() },
-        { label: t.networkProxy, click: () => openHotkeySettings('tab-proxy') },
-        { label: t.backupExport, click: () => handleConfigExport() },
-        { label: t.backupImport, click: () => handleConfigImport() },
         { label: t.openDataDir, click: () => shell.openPath(app.getPath('userData')) },
         { label: t.resetGoogleSession, click: promptResetGoogleSession },
         { type: 'separator' },
@@ -4055,82 +2682,16 @@ function createTray() {
 app.on('second-instance', showMainWindow);
 
 app.whenReady().then(async () => {
-  // 1. 若开启内置 Mihomo 智能分流，启动前优先就绪内核进程与端口映射，彻底消除冷启动无代理直连导致的握手失败 (-100)
-  if (state.mihomo && state.mihomo.enabled) {
-    const mm = getMihomoManager();
-    const merged = mm.loadCachedSubscription(state.mihomo.sources);
-    if (Array.isArray(merged) && merged.length > 0) {
-      state.mihomo.cachedProxies = merged;
-    }
-    try {
-      mm.generateConfig(state.profiles, state.mihomo.cachedProxies);
-    } catch (_) {}
-    try {
-      console.log('[Mihomo] Boot: starting Mihomo kernel before window creation...');
-      const res = await Promise.race([
-        mm.start(state.profiles, state.mihomo.cachedProxies),
-        new Promise((resolve) => setTimeout(() => resolve({ ok: false, error: 'startup timeout' }), 2500))
-      ]);
-      if (res && res.ok) {
-        console.log('[Mihomo] Kernel ready on boot.');
-      } else {
-        console.warn('[Mihomo] Boot start warning:', res && res.error);
-      }
-    } catch (err) {
-      console.error('[Mihomo] Boot start error:', err);
-    }
-  }
-
-  // 2. 预先应用当前活动账号与 defaultSession 代理，保证首屏 loadURL 必定走专属代理端口
-  try {
-    const initialSes = session.fromPartition(partitionFor(state.activeProfileId));
-    await applyProxyToSession(initialSes, state.activeProfileId);
-    await applyProxyToSession(session.defaultSession);
-  } catch (err) {
-    console.warn('[Proxy] Initial active session proxy error:', err);
-  }
-
   createMainWindow();
   createTray();
   registerHotkeys();
   state.profiles.forEach((p) => ensureSessionHandlers(p.id));
   setupAutoUpdate();
-  exitMonitor.start(); // 定期出口检测 (未开启时不做任何事)
   startAutoLockTimer();
-  if (state.feishu && state.feishu.enabled && state.feishu.autoSync) {
-    setupFeishuAutoSync(state.feishu, () => state.profiles, () => {
-      saveState();
-      buildTrayMenu();
-      broadcastAccountChange();
-    });
-  }
-  if (powerMonitor && typeof powerMonitor.on === 'function') {
-    powerMonitor.on('resume', () => {
-      console.log('[System] Power resumed, checking Feishu auto sync status...');
-      if (state.feishu && state.feishu.enabled && state.feishu.autoSync) {
-        const lastSync = state.feishu.lastSyncTime ? new Date(state.feishu.lastSyncTime).getTime() : 0;
-        const intervalMs = Math.max(1, parseInt(state.feishu.syncIntervalMinutes, 10) || 5) * 60 * 1000;
-        if (!lastSync || (Date.now() - lastSync >= intervalMs)) {
-          console.log('[FeishuSync] Interval elapsed during sleep, triggering catch-up sync.');
-          executeFeishuSync(state.feishu, state.profiles, () => {
-            saveState();
-            buildTrayMenu();
-            broadcastAccountChange();
-          }).catch((e) => console.warn('[FeishuSync] Resume sync failed:', e.message));
-        }
-      }
-    });
-  }
   app.on('browser-window-focus', () => recordUserActivity());
   if (state.lock && state.lock.enabled && state.lock.hash) {
     lockScreen();
   }
-  Promise.race([
-    applyProxySettings(),
-    new Promise((resolve) => setTimeout(resolve, 5000)),
-  ])
-    .then(() => console.log('[Init] Initial proxy settings applied.'))
-    .catch((err) => console.warn('[Init] Failed to apply initial proxy settings:', err));
 });
 
 app.on('window-all-closed', () => {
@@ -4139,10 +2700,6 @@ app.on('window-all-closed', () => {
 
 let isFlushingOnQuit = false;
 app.on('before-quit', async (e) => {
-  const runningMihomo = proxyController.peekMihomoManager();
-  if (runningMihomo) {
-    try { runningMihomo.stop(); } catch (_) {}
-  }
   if (!isFlushingOnQuit) {
     e.preventDefault();
     isFlushingOnQuit = true;
@@ -4155,21 +2712,9 @@ app.on('before-quit', async (e) => {
 });
 
 app.on('will-quit', () => {
-  exitMonitor.stop();
-  const runningMihomo = proxyController.peekMihomoManager();
-  if (runningMihomo) {
-    try { runningMihomo.stop(); } catch (_) {}
-  }
   if (autoLockTimer) clearInterval(autoLockTimer);
   globalShortcut.unregisterAll();
 });
 
-process.on('exit', () => {
-  const runningMihomo = proxyController.peekMihomoManager();
-  if (runningMihomo) {
-    try { runningMihomo.stop(); } catch (_) {}
-  }
-});
-
 // 仅供本地冒烟测试引用内部纯函数; Electron 运行时忽略该导出。
-try { module.exports = { sanitizeWindowBounds, ensureBoundsVisible, isValidHostname, isTrustedIpcSender, isPortableWindowsBuild, childWindowsByProfile, pendingWindowNav, MAX_RESIDENT_PROFILE_WINDOWS, sanitizeAndMergeState, defaultLock, hashPassword, verifyPassword, unlockScreen, lockScreen, isScreenLocked: () => isScreenLocked, getInternalState: () => state, importConfigFromFile, handleConfigExport }; } catch {}
+try { module.exports = { sanitizeWindowBounds, ensureBoundsVisible, isValidHostname, isTrustedIpcSender, isPortableWindowsBuild, childWindowsByProfile, pendingWindowNav, MAX_RESIDENT_PROFILE_WINDOWS, sanitizeAndMergeState, defaultLock, hashPassword, verifyPassword, unlockScreen, lockScreen, isScreenLocked: () => isScreenLocked, getInternalState: () => state }; } catch {}

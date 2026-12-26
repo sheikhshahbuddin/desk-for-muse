@@ -1,20 +1,9 @@
-// Runs in an isolated world with full DOM access. Exposes a single chat
-// scraper to the main process via contextBridge, plus a small floating
-// "Export chat" button that asks the main process to run the export.
-// It never touches the network and never modifies the page content,
-// except for the floating button and a brief scroll used to coax
-// paginated history into the DOM (restored afterwards).
-const { contextBridge, ipcRenderer } = require('electron');
-
-// 桥暴露最小化 (v1.5.14, 评审 P0-3): offlineAPI 只供本地离线页 (file://)
-// 使用; 远程页面 (muse.ai/meta.ai 及其子 frame) 零暴露, 页面主世界脚本
-// 不应能触达任何应用控制通道。
-if (window.location && window.location.protocol === 'file:') {
-  contextBridge.exposeInMainWorld('offlineAPI', {
-    selfHealToSystem: () => ipcRenderer.invoke('proxy-set', { mode: 'system', enabled: false }),
-    openProxySettings: () => ipcRenderer.invoke('open-settings', 'tab-proxy'),
-  });
-}
+// Runs in an isolated world with full DOM access. The chat scraper is
+// triggered by the main process over IPC; nothing is exposed to the page's
+// main world. It never touches the network and never modifies the page
+// content, except for the account dock / control-center popover and a brief
+// scroll used to coax paginated history into the DOM (restored afterwards).
+const { ipcRenderer } = require('electron');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -38,35 +27,20 @@ const I18N_RENDERER = {
     addAccountTooltip: 'Add new account (multi-session)',
     themeLightTooltip: 'Current: Light mode (Click to switch to Dark mode)',
     themeDarkTooltip: 'Current: Dark mode (Click to switch to Light mode)',
-    settingsCenterTooltip: 'Control Center & Settings (Auto-Allow & Preferences)',
+    settingsCenterTooltip: 'Control Center & Settings',
     renameAccount: 'Rename account',
     renamePromptTitle: (name) => `Rename account (${name})`,
     signOutAccount: 'Sign out this account',
     signOutConfirm: (name) => `Are you sure you want to sign out [${name}]? Session credentials will be cleared.`,
     deleteAccount: 'Delete this account',
     deleteConfirm: (name) => `Are you sure you want to delete [${name}]? All associated local data will be deleted.`,
-    networkProxy: 'Network & Proxy settings…',
     cancel: 'Cancel',
     confirm: 'Confirm',
-    popoverTitle: '⚙ Control Center & Auto-Allow',
-    autoAllowTitle: 'Auto-Approval (Auto-Allow)',
-    masterSwitch: 'Master Switch',
-    allowAll: 'Allow All Actions',
-    enableOnSite: (host) => `Enable on this site (${host})`,
-    actionScope: 'Allowed action scope:',
-    actConnectors: 'App / Connector Integrations (Connectors)',
-    actFile: 'File & Data Access (File Access)',
-    actLinks: 'External Links & Navigation (External Links)',
-    actCode: 'Code Execution & Scripts (Code Execution)',
+    popoverTitle: '⚙ Control Center',
     themeBtnLight: '☀️ Light',
     themeBtnDark: '🌙 Dark',
-    proxyBtn: '🌐 Proxy',
     langBtn: '🌐 EN / 中文',
     fullSettingsBtn: '⚙ Open Full Settings & Hotkeys…',
-    badgeOff: '⚡ Auto Allow: OFF',
-    badgeAll: '⚡ Auto Allow: ALL',
-    badgeOn: '⚡ Auto Allow: ON',
-    badgePaused: '⚡ Auto Allow: PAUSED',
     downloadCompleteTitle: 'Download Completed',
     downloadFailedTitle: 'Download Failed',
     openFolder: 'Open Folder',
@@ -77,10 +51,6 @@ const I18N_RENDERER = {
     allGroups: 'All Groups',
     searchAccountPlaceholder: 'Search name, purpose, or group...',
     manageGroups: 'Manage Groups',
-    feishuSyncBtn: 'Feishu Sync',
-    feishuSyncSettings: 'Feishu Settings',
-    feishuSyncNow: 'Sync Now',
-    feishuSyncing: 'Syncing...',
     purposeLabel: 'Purpose',
     noPurpose: 'No purpose specified',
     tokenResetLabel: 'Token Reset',
@@ -92,21 +62,10 @@ const I18N_RENDERER = {
     groupLabel: 'Group',
     usagePercentLabel: 'Usage Quota (%)',
     saveChanges: 'Save Changes',
-    feishuAppId: 'Feishu App ID',
-    feishuAppSecret: 'Feishu App Secret',
-    feishuAppToken: 'Bitable Base Token',
-    feishuTableId: 'Table ID',
-    feishuAutoSync: 'Auto sync in background',
-    feishuInterval: 'Interval (minutes)',
-    feishuFieldMap: 'Column Mappings',
     editProfileTitle: (name) => `Edit Account Details (${name})`,
     groupManagerTitle: 'Manage Account Groups',
     addGroupPrompt: 'Enter new group name:',
-    exportConfigBtn: 'Export Backup',
-    importConfigBtn: 'Import Config',
     openDataDirBtn: 'Data Folder',
-    exportConfigTooltip: 'Export all accounts, proxy queues and settings to a .json file',
-    importConfigTooltip: 'Restore all accounts and proxy queues from a .json backup',
     openDataDirTooltip: 'Open Muse local data directory (%APPDATA%\\Muse)',
   },
   'zh-CN': {
@@ -123,35 +82,20 @@ const I18N_RENDERER = {
     addAccountTooltip: '添加新账号（家庭成员/多会话）',
     themeLightTooltip: '当前：浅色模式（点击切换为深色模式）',
     themeDarkTooltip: '当前：深色模式（点击切换为浅色模式）',
-    settingsCenterTooltip: '设置与自动化控制中心 (Auto-Allow & Settings)',
+    settingsCenterTooltip: '设置与控制中心',
     renameAccount: '修改备注名称',
     renamePromptTitle: (name) => `修改账号名称 (${name})`,
     signOutAccount: '退出此账号登录',
     signOutConfirm: (name) => `确定要退出账号 [${name}] 的登录状态吗？将清除此账号的登录凭据。`,
     deleteAccount: '删除此账号',
     deleteConfirm: (name) => `确定要删除账号 [${name}] 吗？该账号的所有独立本地数据将被清理。`,
-    networkProxy: '网络代理设置…',
     cancel: '取消',
     confirm: '确定',
-    popoverTitle: '⚙ 控制中心 & 自动化',
-    autoAllowTitle: '自动审批授权 (Auto-Allow)',
-    masterSwitch: '启用自动同意 (Master Switch)',
-    allowAll: '一键允许所有行为 (Allow All)',
-    enableOnSite: (host) => `在此网站启用 (${host})`,
-    actionScope: '细分动作允许范围：',
-    actConnectors: '应用集成 / 插件授权 (Connectors)',
-    actFile: '文件与数据访问 (File Access)',
-    actLinks: '外部链接与窗口跳转 (External Links)',
-    actCode: '代码执行与脚本运行 (Code Execution)',
+    popoverTitle: '⚙ 控制中心',
     themeBtnLight: '☀️ 浅色',
     themeBtnDark: '🌙 深色',
-    proxyBtn: '🌐 网络代理',
     langBtn: '🌐 中文 / EN',
     fullSettingsBtn: '⚙ 打开完整设置与快捷键…',
-    badgeOff: '⚡ 自动同意: 关闭',
-    badgeAll: '⚡ 自动同意: 全部',
-    badgeOn: '⚡ 自动同意: 开启',
-    badgePaused: '⚡ 自动同意: 暂停',
     downloadCompleteTitle: '下载已完成',
     downloadFailedTitle: '下载失败',
     openFolder: '打开所在文件夹',
@@ -162,10 +106,6 @@ const I18N_RENDERER = {
     allGroups: '全部群组',
     searchAccountPlaceholder: '搜索账号昵称、主要用途或群组...',
     manageGroups: '群组管理',
-    feishuSyncBtn: '飞书同步',
-    feishuSyncSettings: '飞书同步配置',
-    feishuSyncNow: '立即从飞书同步',
-    feishuSyncing: '正在同步多维表格...',
     purposeLabel: '主要用途',
     noPurpose: '未设定用途（点击编辑补充）',
     tokenResetLabel: 'Token 重置',
@@ -177,21 +117,10 @@ const I18N_RENDERER = {
     groupLabel: '所属群组',
     usagePercentLabel: '当前用量占比 (0-100%)',
     saveChanges: '保存并应用',
-    feishuAppId: '自建应用 App ID (cli_xxx)',
-    feishuAppSecret: '自建应用 App Secret',
-    feishuAppToken: '多维表格 Base Token (bascnxxx)',
-    feishuTableId: '数据表 Table ID (tblxxx)',
-    feishuAutoSync: '开启后台定时自动同步',
-    feishuInterval: '自动同步轮询周期 (分钟)',
-    feishuFieldMap: '多维表格列名映射关系',
     editProfileTitle: (name) => `编辑账号信息 (${name})`,
     groupManagerTitle: '管理业务群组与分类',
     addGroupPrompt: '输入新群组名称：',
-    exportConfigBtn: '导出配置',
-    importConfigBtn: '导入配置',
     openDataDirBtn: '数据目录',
-    exportConfigTooltip: '导出当前所有账号与代理出口队列至 .json 备份文件',
-    importConfigTooltip: '从 .json 备份文件一键恢复所有账号与代理配置',
     openDataDirTooltip: '打开本地数据与配置目录 (%APPDATA%\\Muse)',
   },
 };
@@ -275,52 +204,6 @@ function injectThemeStyles() {
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
     }
-    .acct-pop-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 12px;
-      background: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-    .acct-pop-badge.on {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.3);
-    }
-    .acct-pop-badge.paused {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.3);
-    }
-    .acct-pop-badge.off {
-      background: rgba(107, 114, 128, 0.15);
-      color: #9ca3af;
-      border-color: rgba(107, 114, 128, 0.3);
-    }
-    .acct-pop-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 0;
-    }
-    .acct-pop-row label {
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-    }
-    .acct-pop-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
     .acct-pop-btn {
       width: 100%;
       padding: 6px 10px;
@@ -369,13 +252,6 @@ function injectThemeStyles() {
     [data-ui-theme="light"] .acct-popover-close:hover {
       background: rgba(0, 0, 0, 0.06) !important;
       color: #0f172a !important;
-    }
-    [data-ui-theme="light"] .acct-pop-card {
-      background: #f8fafc !important;
-      border-color: #e2e8f0 !important;
-    }
-    [data-ui-theme="light"] .acct-pop-row label {
-      color: #334155 !important;
     }
     [data-ui-theme="light"] .acct-pop-btn {
       background: #f1f5f9 !important;
@@ -805,10 +681,9 @@ async function scrapeChat() {
   };
 }
 
-// v1.5.14 (评审 P0-3): museExport 与 automationAPI 桥已整体删除。
-// 此前它们把聊天抓取与 Auto-Allow 最高敏感开关暴露给网页主世界, 任意页面
-// 脚本一行调用即可全开自动审批。本 preload 自身的功能全部走隔离世界的
-// ipcRenderer 直连 (Dock/Popover/自动化引擎均是), 无需向主世界暴露任何 API。
+// v1.5.14 (评审 P0-3): 主世界桥已整体删除。此前它把聊天抓取暴露给
+// 网页主世界, 任意页面脚本一行调用即可触发。本 preload 自身的功能全部走
+// 隔离世界的 ipcRenderer 直连 (Dock/Popover 均是), 无需向主世界暴露 API。
 // 聊天抓取改由主进程经 IPC 点名触发, 在本隔离世界执行后回传结果:
 ipcRenderer.on('muse-export:scrape', async () => {
   try {
@@ -819,87 +694,11 @@ ipcRenderer.on('muse-export:scrape', async () => {
   }
 });
 
-// ---- Automation On-Screen Widget & Auto-Approval Engine --------------------
-(function initAutomationEngine() {
-  if (window.__museAutomationInjected) return;
-  window.__museAutomationInjected = true;
+// ---- Control Center Popover (theme / language / full settings) -------------
+(function initControlCenter() {
+  if (window.__museControlCenterInjected) return;
+  window.__museControlCenterInjected = true;
 
-  let autoState = {
-    enabled: false,
-    autoAllowAll: false,
-    showOnScreenWidget: true,
-    actions: {
-      connectors: true,
-      file_access: true,
-      external_links: true,
-      media_permissions: true,
-      code_execution: true,
-    },
-    sites: {},
-    siteActions: {},
-  };
-
-  function isCurrentSiteAllowed() {
-    if (!autoState.enabled) return false;
-    const hostname = location.hostname.toLowerCase();
-    // autoAllowAll 只覆盖 Muse / Meta AI 自家站点 (加固): 「全部放行」若对
-    // 任意站点生效, 任何第三方页面 (含 OAuth 同意屏) 的按钮都可能被代点;
-    // 其他站点仍可通过每站点开关单独启用
-    if (autoState.autoAllowAll) return /^(?:.+\.)?(muse\.ai|meta\.ai)$/.test(hostname);
-    return autoState.sites[hostname] === true;
-  }
-
-  function isActionAllowed(actionKey) {
-    if (!autoState.enabled) return false;
-    if (autoState.autoAllowAll) return true;
-    if (!isCurrentSiteAllowed()) return false;
-    const hostname = location.hostname.toLowerCase();
-    const siteRules = autoState.siteActions && autoState.siteActions[hostname];
-    if (siteRules && siteRules[actionKey] !== undefined) return !!siteRules[actionKey];
-    return autoState.actions[actionKey] === true;
-  }
-
-  // --- UI Widget ---
-  let widgetContainer = null;
-  let panelContainer = null;
-
-  function showToast(text) {
-    let toast = document.getElementById('acct-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'acct-toast';
-      Object.assign(toast.style, {
-        position: 'fixed',
-        bottom: '20px',
-        right: '20px',
-        zIndex: '999999',
-        backgroundColor: 'rgba(20, 24, 33, 0.92)',
-        color: '#7ee2a8',
-        border: '1px solid #3b5bfd',
-        borderRadius: '8px',
-        padding: '10px 16px',
-        fontSize: '13px',
-        fontWeight: '600',
-        fontFamily: 'system-ui, sans-serif',
-        boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
-        backdropFilter: 'blur(8px)',
-        transition: 'opacity 0.3s ease, transform 0.3s ease',
-        opacity: '0',
-        transform: 'translateY(10px)',
-        pointerEvents: 'none',
-      });
-      document.body.appendChild(toast);
-    }
-    toast.textContent = text;
-    toast.style.opacity = '1';
-    toast.style.transform = 'translateY(0)';
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(10px)';
-    }, 3000);
-  }
-
-  // --- Integrated Settings & Auto-Allow Center ---
   let popoverContainer = null;
 
   function ensureSettingsPopover() {
@@ -944,27 +743,10 @@ ipcRenderer.on('muse-export:scrape', async () => {
   // Expose toggle to dock button
   window.__museToggleSettingsPopover = toggleSettingsPopover;
 
-  function getAutoBadgeMeta() {
-    const t = getT();
-    if (!autoState.enabled) {
-      return { cls: 'off', text: t.badgeOff, borderColor: '#6b7280' };
-    }
-    if (autoState.autoAllowAll) {
-      return { cls: 'on', text: t.badgeAll, borderColor: '#3b82f6' };
-    }
-    if (isCurrentSiteAllowed()) {
-      return { cls: 'on', text: t.badgeOn, borderColor: '#10b981' };
-    }
-    return { cls: 'paused', text: t.badgePaused, borderColor: '#f59e0b' };
-  }
-
   function renderSettingsPopoverContent() {
     const pop = ensureSettingsPopover();
     if (!pop) return;
     const t = getT();
-    const hostname = location.hostname || (currentLocale === 'zh-CN' ? '当前网站' : 'Current Site');
-    const siteAllowed = isCurrentSiteAllowed();
-    const meta = getAutoBadgeMeta();
 
     pop.innerHTML = `
       <div class="acct-popover-header">
@@ -974,111 +756,25 @@ ipcRenderer.on('muse-export:scrape', async () => {
         <button class="acct-popover-close" id="acct-pop-close-btn" title="Close">✕</button>
       </div>
 
-      <!-- 自动化审批区块 -->
-      <div class="acct-pop-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-weight:600; font-size:12px;">${t.autoAllowTitle}</span>
-          <span class="acct-pop-badge ${meta.cls}">${meta.text}</span>
-        </div>
-
-        <div class="acct-pop-row">
-          <label>
-            <input type="checkbox" id="acct-pop-chk-master" ${autoState.enabled ? 'checked' : ''}>
-            <span>${t.masterSwitch}</span>
-          </label>
-        </div>
-
-        <div class="acct-pop-row">
-          <label>
-            <input type="checkbox" id="acct-pop-chk-allowall" ${autoState.autoAllowAll ? 'checked' : ''}>
-            <span>${t.allowAll}</span>
-          </label>
-        </div>
-
-        <div class="acct-pop-row">
-          <label>
-            <input type="checkbox" id="acct-pop-chk-site" ${siteAllowed ? 'checked' : ''}>
-            <span>${t.enableOnSite(hostname)}</span>
-          </label>
-        </div>
-
-        <!-- 细分行为授权 -->
-        <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.1); display:flex; flex-direction:column; gap:4px;">
-          <div style="font-size:11px; color:#8a909d; font-weight:600;">${t.actionScope}</div>
-          <label style="font-size:11.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-            <input type="checkbox" id="acct-pop-act-connectors" ${isActionAllowed('connectors') ? 'checked' : ''}>
-            <span>${t.actConnectors}</span>
-          </label>
-          <label style="font-size:11.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-            <input type="checkbox" id="acct-pop-act-file" ${isActionAllowed('file_access') ? 'checked' : ''}>
-            <span>${t.actFile}</span>
-          </label>
-          <label style="font-size:11.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-            <input type="checkbox" id="acct-pop-act-links" ${isActionAllowed('external_links') ? 'checked' : ''}>
-            <span>${t.actLinks}</span>
-          </label>
-          <label style="font-size:11.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-            <input type="checkbox" id="acct-pop-act-code" ${isActionAllowed('code_execution') ? 'checked' : ''}>
-            <span>${t.actCode}</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- 外观与快捷入口区块 -->
       <div style="display:flex; gap:6px;">
         <button class="acct-pop-btn" id="acct-pop-theme-btn" style="flex:1;">
           <span>${currentTheme === 'light' ? t.themeBtnLight : t.themeBtnDark}</span>
-        </button>
-        <button class="acct-pop-btn" id="acct-pop-proxy-btn" style="flex:1;">
-          <span>${t.proxyBtn}</span>
         </button>
         <button class="acct-pop-btn" id="acct-pop-lang-btn" style="flex:1;">
           <span>${currentLocale === 'zh-CN' ? '🌐 EN' : '🌐 中文'}</span>
         </button>
       </div>
 
-      <!-- 打开完整设置 -->
       <button class="acct-pop-btn primary" id="acct-pop-full-settings">
         <span>${t.fullSettingsBtn}</span>
       </button>
     `;
 
-    // 绑定事件
     pop.querySelector('#acct-pop-close-btn').onclick = () => { pop.style.display = 'none'; };
-
-    pop.querySelector('#acct-pop-chk-master').onchange = (e) => {
-      ipcRenderer.invoke('automation-set', { enabled: e.target.checked });
-    };
-
-    pop.querySelector('#acct-pop-chk-allowall').onchange = (e) => {
-      ipcRenderer.invoke('automation-set', { autoAllowAll: e.target.checked });
-    };
-
-    pop.querySelector('#acct-pop-chk-site').onchange = (e) => {
-      ipcRenderer.invoke('automation-toggle-site', hostname, e.target.checked);
-    };
-
-    pop.querySelector('#acct-pop-act-connectors').onchange = (e) => {
-      ipcRenderer.invoke('automation-set-site-action', hostname, 'connectors', e.target.checked);
-    };
-    pop.querySelector('#acct-pop-act-file').onchange = (e) => {
-      ipcRenderer.invoke('automation-set-site-action', hostname, 'file_access', e.target.checked);
-    };
-    pop.querySelector('#acct-pop-act-links').onchange = (e) => {
-      ipcRenderer.invoke('automation-set-site-action', hostname, 'external_links', e.target.checked);
-    };
-    pop.querySelector('#acct-pop-act-code').onchange = (e) => {
-      ipcRenderer.invoke('automation-set-site-action', hostname, 'code_execution', e.target.checked);
-    };
 
     pop.querySelector('#acct-pop-theme-btn').onclick = () => {
       const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
       ipcRenderer.invoke('theme-set', nextTheme).catch(() => {});
-      pop.style.display = 'none';
-    };
-
-    pop.querySelector('#acct-pop-proxy-btn').onclick = () => {
-      ipcRenderer.invoke('open-settings', 'tab-proxy');
       pop.style.display = 'none';
     };
 
@@ -1095,143 +791,6 @@ ipcRenderer.on('muse-export:scrape', async () => {
   }
 
   window.__museRenderSettingsPopoverContent = renderSettingsPopoverContent;
-
-  function updateWidgetUI() {
-    // 同步 Dock 上设置按钮的指示点
-    const dot = document.getElementById('acct-dock-settings-dot');
-    if (dot) {
-      const meta = getAutoBadgeMeta();
-      dot.style.background = meta.borderColor;
-      dot.title = meta.text;
-    }
-    // 如果 Popover 处于打开状态，同步更新内容
-    if (popoverContainer && popoverContainer.style.display === 'flex') {
-      renderSettingsPopoverContent();
-    }
-  }
-
-  // --- DOM Auto-Approval Observer ---
-  const CLICK_KEYWORDS = [
-    'allow', 'approve', 'confirm', 'connect', 'authorize', 'accept',
-    'grant access', 'run code', 'proceed'
-    // 注意: 不含裸 'continue' —— 普通流程按钮遍地都是 Continue, 曾靠正文
-    // 关键词兜底被误点; 同意类对话框几乎都同时带 Allow/Authorize 等词
-  ];
-
-  const CONNECTOR_CONTAINER_SELECTORS = [
-    '[role="dialog"]', '.modal', '[data-testid*="modal"]',
-    '[class*="confirm"]', '[class*="authorize"]', '[class*="connector"]',
-    '[class*="permission"]', '[class*="approval"]'
-  ];
-
-  function matchesActionCategory(text, containerText) {
-    if (!autoState.enabled || !isCurrentSiteAllowed()) return false;
-    const combined = (text + ' ' + containerText).toLowerCase();
-
-    // Match explicit approval/permission context instead of broad words such as
-    // "account", "read", or "run". Those words occur in ordinary chat UI too.
-    const strongConnector = /(?:connect|authorize|authorise|grant access|allow access|approve access|link account|sign in with|oauth|integration|connector|plugin)/.test(combined);
-    const strongFile = /(?:file access|folder access|access (?:your )?(?:files|documents|drive)|read (?:your )?(?:files|documents)|write to (?:your )?(?:files|documents)|upload (?:a |the )?file|download (?:a |the )?file)/.test(combined);
-    const strongLink = /(?:open (?:this )?(?:link|url)|open in (?:a )?new (?:tab|window)|external (?:link|site)|navigate to|leave (?:this )?site|open website)/.test(combined);
-    const strongCode = /(?:run|execute) (?:code|script|command)|code execution|terminal command|python code|shell command|bash command|run in terminal/.test(combined);
-    const strongMedia = /(?:microphone|mic|camera|audio|media) (?:access|permission)|allow (?:microphone|camera|audio|media)|grant (?:microphone|camera|audio|media) access|use (?:your )?(?:microphone|camera)/.test(combined);
-
-    if (strongConnector) return isActionAllowed('connectors');
-    if (strongFile) return isActionAllowed('file_access');
-    if (strongLink) return isActionAllowed('external_links');
-    if (strongCode) return isActionAllowed('code_execution');
-    if (strongMedia) return isActionAllowed('media_permissions');
-    return false;
-  }
-
-  function checkAndAutoApprove() {
-    if (!autoState.enabled) return;
-    // 只在顶层页面运行: 子框架 (第三方嵌入/OAuth iframe) 一律不代点
-    if (window.top !== window) return;
-    if (!isCurrentSiteAllowed()) return;
-
-    // Search for interactive confirmation buttons (每轮扫描设上限, 防病态页面)
-    const buttons = Array.from(document.querySelectorAll('button, a[role="button"], [role="button"], input[type="button"], input[type="submit"]')).slice(0, 200);
-
-    for (const btn of buttons) {
-      if (btn.__museAutoHandled) continue;
-      if (btn.offsetWidth === 0 || btn.offsetHeight === 0 || btn.disabled) continue;
-
-      // 用 textContent 而非 innerText: 不触发强制同步布局 (流式输出时尤甚)
-      const txt = (btn.textContent || btn.value || btn.getAttribute('aria-label') || '').trim().toLowerCase().slice(0, 120);
-      if (!txt) continue;
-
-      const isMatch = CLICK_KEYWORDS.some((kw) => {
-        if (txt === kw) return true;
-        if (txt.startsWith(kw + ' ') || txt.endsWith(' ' + kw)) return true;
-        return false;
-      });
-
-      if (!isMatch) continue;
-
-      // 类别判定只认按钮自身文本与其确认类容器文本; 找不到容器时不再兜底
-      // 读取整页正文前 1000 字 (曾导致普通按钮被正文关键词误判代点)
-      const container = btn.closest(CONNECTOR_CONTAINER_SELECTORS.join(', '));
-      const containerText = container ? (container.textContent || '').slice(0, 600) : '';
-
-      if (matchesActionCategory(txt, containerText)) {
-        btn.__museAutoHandled = true;
-        try {
-          btn.click();
-          showToast(`⚡ Auto-approved action: "${txt}"`);
-        } catch (e) {
-          /* ignore click failure */
-        }
-      }
-    }
-  }
-
-  // Sync state
-  ipcRenderer.invoke('automation-get').then((res) => {
-    if (res) {
-      autoState = { ...autoState, ...res };
-      updateWidgetUI();
-    }
-  }).catch(() => {});
-
-  ipcRenderer.on('automation-changed', (e, newState) => {
-    if (newState) {
-      autoState = { ...autoState, ...newState };
-      updateWidgetUI();
-    }
-  });
-
-  // Observe page changes —— 节流 (加固): 流式输出时 MutationObserver 每秒
-  // 可触发上千次, 旧实现每次都全文档扫描 + 逐按钮读文本, 常驻占用主线程。
-  // 改为 300ms 防抖合并 + 扫描重入保护
-  let scanTimer = null;
-  let scanRunning = false;
-  function scheduleAutoApproveScan() {
-    if (scanTimer) return;
-    scanTimer = setTimeout(() => {
-      scanTimer = null;
-      if (scanRunning) return;
-      scanRunning = true;
-      try { checkAndAutoApprove(); } finally { scanRunning = false; }
-    }, 300);
-  }
-
-  const observer = new MutationObserver(() => {
-    scheduleAutoApproveScan();
-  });
-
-  function startObserver() {
-    if (document.body) {
-      observer.observe(document.body, { childList: true, subtree: true });
-      checkAndAutoApprove();
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', startObserver);
-  } else {
-    startObserver();
-  }
 })();
 
 // Floating export button removed per user request to free up page space.
@@ -1253,8 +812,7 @@ function injectExportButton() {}
     switchingTargetId: null,
     pinned: isPinned,
     collapsed: !isPinned,
-    accountGroups: ['默认群组'],
-    feishu: null,
+    accountGroups: ['Default'],
     hubOpen: false,
     activeGroupFilter: 'all',
     searchKeyword: '',
@@ -2113,15 +1671,6 @@ function injectExportButton() {}
       .hub-btn-primary:hover {
         background: #1d4ed8;
       }
-      .hub-btn-feishu {
-        background: rgba(16, 185, 129, 0.15);
-        color: #34d399;
-        border-color: rgba(16, 185, 129, 0.3);
-      }
-      .hub-btn-feishu:hover {
-        background: rgba(16, 185, 129, 0.25);
-        color: #6ee7b7;
-      }
       .hub-close-btn {
         width: 28px;
         height: 28px;
@@ -2567,51 +2116,6 @@ function injectExportButton() {}
     const actions = document.createElement('div');
     actions.className = 'hub-actions';
 
-    // 导出配置备份按钮
-    const exportConfigBtn = document.createElement('button');
-    exportConfigBtn.className = 'hub-btn hub-btn-default';
-    exportConfigBtn.type = 'button';
-    exportConfigBtn.title = t.exportConfigTooltip;
-    exportConfigBtn.innerHTML = `<span>📤</span><span>${t.exportConfigBtn}</span>`;
-    exportConfigBtn.onclick = async () => {
-      exportConfigBtn.disabled = true;
-      try {
-        const res = await ipcRenderer.invoke('config:export');
-        if (res && res.ok) {
-          showToast(`已导出 ${res.profileCount} 个账号与代理设置（不含登录信息与密钥；完整加密备份请到 设置 > 备份）`);
-        } else if (res && !res.canceled) {
-          showToast(`导出失败: ${res.error || '未知错误'}`);
-        }
-      } catch (err) {
-        showToast(`导出失败: ${err.message}`);
-      } finally {
-        exportConfigBtn.disabled = false;
-      }
-    };
-
-    // 导入配置备份按钮
-    const importConfigBtn = document.createElement('button');
-    importConfigBtn.className = 'hub-btn hub-btn-default';
-    importConfigBtn.type = 'button';
-    importConfigBtn.title = t.importConfigTooltip;
-    importConfigBtn.innerHTML = `<span>📥</span><span>${t.importConfigBtn}</span>`;
-    importConfigBtn.onclick = async () => {
-      importConfigBtn.disabled = true;
-      try {
-        const res = await ipcRenderer.invoke('config:import');
-        if (res && res.ok) {
-          showToast(`成功恢复 ${res.profileCount} 个账号与代理配置！`);
-          renderAccountHub();
-        } else if (res && !res.canceled) {
-          showToast(`导入失败: ${res.error || '未知错误'}`);
-        }
-      } catch (err) {
-        showToast(`导入失败: ${err.message}`);
-      } finally {
-        importConfigBtn.disabled = false;
-      }
-    };
-
     // 打开本地数据目录按钮
     const openDirBtn = document.createElement('button');
     openDirBtn.className = 'hub-btn hub-btn-default';
@@ -2621,44 +2125,6 @@ function injectExportButton() {}
     openDirBtn.onclick = () => {
       ipcRenderer.invoke('config:open-data-dir').catch(() => {});
     };
-
-    // 飞书同步按钮
-    const feishuSyncBtn = document.createElement('button');
-    feishuSyncBtn.className = 'hub-btn hub-btn-feishu';
-    feishuSyncBtn.type = 'button';
-    feishuSyncBtn.innerHTML = `<span>🔄</span><span>${t.feishuSyncBtn}</span>`;
-    feishuSyncBtn.title = t.feishuSyncNow;
-    feishuSyncBtn.onclick = async () => {
-      feishuSyncBtn.disabled = true;
-      feishuSyncBtn.innerHTML = `<span>⏳</span><span>${t.feishuSyncing}</span>`;
-      try {
-        const res = await ipcRenderer.invoke('feishu:sync-now');
-        if (res && res.ok) {
-          showToast(`飞书同步成功：匹配更新 ${res.updatedProfiles} 个账号`);
-        } else {
-          showToast(`飞书同步提示：${(res && res.error) || '未知错误'}`);
-        }
-      } catch (err) {
-        showToast(`飞书同步失败: ${err.message}`);
-      } finally {
-        feishuSyncBtn.disabled = false;
-        feishuSyncBtn.innerHTML = `<span>🔄</span><span>${t.feishuSyncBtn}</span>`;
-      }
-    };
-
-    // 飞书配置按钮
-    const feishuConfigBtn = document.createElement('button');
-    feishuConfigBtn.className = 'hub-btn hub-btn-default';
-    feishuConfigBtn.type = 'button';
-    const isAutoSyncOn = dockState.feishu && dockState.feishu.enabled && dockState.feishu.autoSync;
-    const intervalMins = (dockState.feishu && dockState.feishu.syncIntervalMinutes) || 5;
-    feishuConfigBtn.title = isAutoSyncOn
-      ? `${t.feishuSyncSettings} (后台自动轮询中: 每 ${intervalMins} 分钟刷新)`
-      : t.feishuSyncSettings;
-    feishuConfigBtn.innerHTML = isAutoSyncOn
-      ? `<span>⚙️ 飞书配置</span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;margin-left:4px;" title="自动轮询中: 每 ${intervalMins} 分钟"></span>`
-      : '<span>⚙️ 飞书配置</span>';
-    feishuConfigBtn.onclick = () => openFeishuSettingsModal();
 
     // 按重置时间升序排序按钮 (从早到晚，Dock 从左到右)
     const sortByResetBtn = document.createElement('button');
@@ -2697,11 +2163,7 @@ function injectExportButton() {}
     closeBtn.innerHTML = '✕';
     closeBtn.onclick = closeAccountHub;
 
-    actions.appendChild(exportConfigBtn);
-    actions.appendChild(importConfigBtn);
     actions.appendChild(openDirBtn);
-    actions.appendChild(feishuSyncBtn);
-    actions.appendChild(feishuConfigBtn);
     actions.appendChild(sortByResetBtn);
     actions.appendChild(addBtn);
     actions.appendChild(closeBtn);
@@ -2801,7 +2263,7 @@ function injectExportButton() {}
         // 主要用途
         const purposeRow = document.createElement('div');
         purposeRow.className = 'hub-meta-row';
-        // 用途/用量/重置时间来自飞书表格或导入的备份, 一律按纯文本显示, 不拼进 HTML (2026-11-22 审查 H1)
+        // 用途/用量/重置时间为账号元数据, 一律按纯文本显示, 不拼进 HTML (2026-11-22 审查 H1)
         purposeRow.innerHTML = `<span class="hub-meta-label">📌 ${t.purposeLabel}:</span>`;
         purposeRow.appendChild(metaValue(p.purpose, t.noPurpose));
         metaBox.appendChild(purposeRow);
@@ -2813,59 +2275,6 @@ function injectExportButton() {}
         resetRow.innerHTML = `<span class="hub-meta-label">⏳ ${t.tokenResetLabel}:</span>`;
         resetRow.appendChild(metaValue(displayReset, t.noResetInfo));
         metaBox.appendChild(resetRow);
-
-        // 代理模式与出口队列
-        const proxyRow = document.createElement('div');
-        proxyRow.className = 'hub-meta-row';
-
-        const proxyLabel = document.createElement('span');
-        proxyLabel.className = 'hub-meta-label';
-        proxyLabel.textContent = '🛡️ 代理模式:';
-
-        const proxyVal = document.createElement('span');
-        proxyVal.className = 'hub-meta-val';
-
-        const acctMode = p.proxyMode || 'inherit';
-        let queueText = '';
-        let queueTitle = '';
-        let queueColor = '#818cf8';
-
-        if (acctMode === 'system') {
-          queueText = '🖥️ 走系统代理 / TUN';
-          queueTitle = '强制独立使用 Windows 系统网络代理与 TUN 虚拟网卡';
-          queueColor = '#38bdf8';
-        } else if (acctMode === 'direct') {
-          queueText = '⚡ 直接连接 (Direct)';
-          queueTitle = '绕过任何代理，直连互联网';
-          queueColor = '#fbbf24';
-        } else if (acctMode === 'custom') {
-          const cPort = (p.proxyCustom && p.proxyCustom.port) || 7897;
-          queueText = `⚙️ 自定义代理 (: ${cPort})`;
-          queueTitle = `独立自定义代理: ${(p.proxyCustom && p.proxyCustom.type) || 'HTTP'}://${(p.proxyCustom && p.proxyCustom.host) || '127.0.0.1'}:${cPort}`;
-          queueColor = '#c084fc';
-        } else {
-          // inherit or mihomo
-          const queue = Array.isArray(p.proxyQueue) && p.proxyQueue.length > 0 ? p.proxyQueue : null;
-          if (queue) {
-            queueText = queue.length === 1 ? `🛡️ ${queue[0]}` : `🛡️ ${queue[0]} (备用+${queue.length - 1})`;
-            queueTitle = queue.join(' ➔ ');
-            queueColor = '#818cf8';
-          } else {
-            queueText = acctMode === 'mihomo' ? '🛡️ 全部可用节点' : '🌐 跟随全局设置';
-            queueTitle = '跟随客户端全局网络与代理设置';
-            queueColor = '#64748b';
-          }
-        }
-
-        proxyVal.title = queueTitle;
-        const proxyInner = document.createElement('span');
-        proxyInner.style.cssText = `color:${queueColor}; font-weight:600;`;
-        proxyInner.textContent = queueText;
-
-        proxyVal.appendChild(proxyInner);
-        proxyRow.appendChild(proxyLabel);
-        proxyRow.appendChild(proxyVal);
-        metaBox.appendChild(proxyRow);
 
         card.appendChild(metaBox);
 
@@ -2956,286 +2365,6 @@ function injectExportButton() {}
   }
 
   // 编辑账号元数据模态框
-  // 批量多选代理节点模态框 (嵌套浮层)
-  function openBatchNodeSelectModal({ allNodes, currentQueue, onAddBatch }) {
-    const batchOverlay = document.createElement('div');
-    batchOverlay.className = 'acct-modal-overlay';
-    batchOverlay.style.zIndex = '2147483647';
-
-    const bCard = document.createElement('div');
-    bCard.className = 'acct-modal-card';
-    bCard.style.cssText = 'width:500px; max-height:86vh; display:flex; flex-direction:column; padding:16px; background:#1b1e25; border:1px solid #333948; border-radius:8px; box-shadow:0 12px 36px rgba(0,0,0,0.6);';
-
-    // 头部标题
-    const bHeader = document.createElement('div');
-    bHeader.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;';
-    bHeader.innerHTML = `
-      <div style="font-size:14px; font-weight:600; color:#e8eaf0; display:flex; align-items:center; gap:8px;">
-        <span>📦 批量选择代理节点</span>
-        <span style="font-size:11.5px; color:#818cf8; font-weight:normal;">(共 ${allNodes.length} 个可用)</span>
-      </div>
-    `;
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'acct-modal-btn';
-    closeBtn.style.cssText = 'padding:2px 8px; font-size:12px; height:24px; color:#94a3b8;';
-    closeBtn.textContent = '✕';
-    closeBtn.onclick = () => batchOverlay.remove();
-    bHeader.appendChild(closeBtn);
-    bCard.appendChild(bHeader);
-
-    // 实时搜索框
-    const searchInput = document.createElement('input');
-    searchInput.type = 'text';
-    searchInput.placeholder = '🔍 输入关键词实时搜索 (如: us, 香港, 0.1, 专线, 节点名)...';
-    searchInput.style.cssText = 'width:100%; box-sizing:border-box; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:6px 10px; border-radius:6px; font-size:12px; margin-bottom:8px;';
-    bCard.appendChild(searchInput);
-
-    // 快捷地区筛选标签
-    const filterChipsWrap = document.createElement('div');
-    filterChipsWrap.style.cssText = 'display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;';
-    const filterOptions = [
-      { id: 'all', label: '全部' },
-      { id: 'us', label: '美国 (US)' },
-      { id: 'hk', label: '香港 (HK)' },
-      { id: 'jp', label: '日本 (JP)' },
-      { id: 'sg', label: '新加坡 (SG)' },
-      { id: 'unadded', label: '未在队列' },
-    ];
-    let activeFilter = 'all';
-
-    const selectedSet = new Set();
-
-    const matchesFilter = (node, filterId, query) => {
-      if (!node || !node.name) return false;
-      const name = String(node.name).toLowerCase();
-      if (filterId === 'us') {
-        const isUS = /us|美国|united states|america|洛杉矶|圣何塞|西雅图|硅谷|纽约|芝加哥|凤凰城/.test(name);
-        if (!isUS) return false;
-      } else if (filterId === 'hk') {
-        const isHK = /hk|香港|hong kong/.test(name);
-        if (!isHK) return false;
-      } else if (filterId === 'jp') {
-        const isJP = /jp|日本|japan|东京|大阪/.test(name);
-        if (!isJP) return false;
-      } else if (filterId === 'sg') {
-        const isSG = /sg|新加坡|singapore/.test(name);
-        if (!isSG) return false;
-      } else if (filterId === 'unadded') {
-        if (currentQueue.includes(node.name)) return false;
-      }
-      if (query) {
-        const q = query.trim().toLowerCase();
-        const srcName = String(node._sourceName || '').toLowerCase();
-        if (!name.includes(q) && !srcName.includes(q) && !(node.type || '').toLowerCase().includes(q)) {
-          return false;
-        }
-      }
-      return true;
-    };
-
-    // 操作工具条 (全选当前筛选, 反选, 清空勾选)
-    const actionRow = document.createElement('div');
-    actionRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:11px;';
-    
-    const actionLeft = document.createElement('div');
-    actionLeft.style.cssText = 'display:flex; gap:6px;';
-
-    const btnSelectAllFiltered = document.createElement('button');
-    btnSelectAllFiltered.type = 'button';
-    btnSelectAllFiltered.className = 'acct-modal-btn';
-    btnSelectAllFiltered.style.cssText = 'padding:2px 8px; font-size:11px; height:24px;';
-    btnSelectAllFiltered.textContent = '全选筛选';
-
-    const btnInvertFiltered = document.createElement('button');
-    btnInvertFiltered.type = 'button';
-    btnInvertFiltered.className = 'acct-modal-btn';
-    btnInvertFiltered.style.cssText = 'padding:2px 8px; font-size:11px; height:24px;';
-    btnInvertFiltered.textContent = '反选';
-
-    const btnClearSelected = document.createElement('button');
-    btnClearSelected.type = 'button';
-    btnClearSelected.className = 'acct-modal-btn';
-    btnClearSelected.style.cssText = 'padding:2px 8px; font-size:11px; height:24px; color:#94a3b8;';
-    btnClearSelected.textContent = '清空选择';
-
-    actionLeft.appendChild(btnSelectAllFiltered);
-    actionLeft.appendChild(btnInvertFiltered);
-    actionLeft.appendChild(btnClearSelected);
-
-    const selectionSummary = document.createElement('span');
-    selectionSummary.style.cssText = 'color:#a5b4fc; font-weight:600; font-size:11px;';
-    selectionSummary.textContent = '已勾选 0 个节点';
-
-    actionRow.appendChild(actionLeft);
-    actionRow.appendChild(selectionSummary);
-    bCard.appendChild(actionRow);
-
-    // 节点列表可滚动区域
-    const listWrap = document.createElement('div');
-    listWrap.style.cssText = 'flex:1; max-height:260px; overflow-y:auto; background:#16181d; border:1px solid #2d323e; border-radius:6px; padding:4px 6px; margin-bottom:12px;';
-    bCard.appendChild(listWrap);
-
-    let currentFilteredList = [];
-
-    const updateSummary = () => {
-      selectionSummary.textContent = `已勾选 ${selectedSet.size} 个节点`;
-      confirmBatchBtn.textContent = `确认加入队列 (+ 添加 ${selectedSet.size} 个)`;
-      confirmBatchBtn.disabled = selectedSet.size === 0;
-    };
-
-    const renderList = () => {
-      listWrap.innerHTML = '';
-      const q = searchInput.value;
-      currentFilteredList = allNodes.filter(n => matchesFilter(n, activeFilter, q));
-
-      if (currentFilteredList.length === 0) {
-        listWrap.innerHTML = '<div style="color:#64748b; font-size:11.5px; text-align:center; padding:20px;">没有匹配的代理节点</div>';
-        return;
-      }
-
-      currentFilteredList.forEach((node) => {
-        const item = document.createElement('label');
-        item.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:5px 8px; border-bottom:1px solid #23262e; cursor:pointer; user-select:none; font-size:11.5px;';
-        
-        const leftBox = document.createElement('div');
-        leftBox.style.cssText = 'display:flex; align-items:center; gap:8px; min-width:0; flex:1;';
-
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.style.cssText = 'accent-color:#6366f1; cursor:pointer; flex-shrink:0;';
-        chk.checked = selectedSet.has(node.name);
-        chk.onchange = () => {
-          if (chk.checked) selectedSet.add(node.name);
-          else selectedSet.delete(node.name);
-          updateSummary();
-        };
-
-        const typeBadge = document.createElement('span');
-        typeBadge.style.cssText = 'font-size:10px; color:#818cf8; font-weight:600; flex-shrink:0;';
-        typeBadge.textContent = `[${String(node.type || '').toUpperCase()}]`;
-
-        const nameSpan = document.createElement('span');
-        nameSpan.style.cssText = 'color:#cfd3dc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-        nameSpan.textContent = node.name;
-        nameSpan.title = node.name;
-
-        leftBox.appendChild(chk);
-        leftBox.appendChild(typeBadge);
-        leftBox.appendChild(nameSpan);
-
-        const rightBox = document.createElement('div');
-        rightBox.style.cssText = 'display:flex; align-items:center; gap:6px; flex-shrink:0;';
-
-        if (node._sourceName) {
-          const srcBadge = document.createElement('span');
-          srcBadge.style.cssText = 'font-size:10px; color:#64748b; background:#1e2128; padding:1px 4px; border-radius:3px;';
-          srcBadge.textContent = node._sourceName;
-          rightBox.appendChild(srcBadge);
-        }
-
-        if (currentQueue.includes(node.name)) {
-          const inQueueBadge = document.createElement('span');
-          inQueueBadge.style.cssText = 'font-size:10px; color:#818cf8; background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.3); padding:1px 5px; border-radius:3px;';
-          inQueueBadge.textContent = '已在队列';
-          rightBox.appendChild(inQueueBadge);
-        }
-
-        item.appendChild(leftBox);
-        item.appendChild(rightBox);
-        listWrap.appendChild(item);
-      });
-    };
-
-    filterOptions.forEach(opt => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'acct-modal-btn';
-      chip.style.cssText = 'padding:2px 8px; font-size:11px; height:22px; border-radius:11px;';
-      chip.textContent = opt.label;
-      const updateChipStyle = () => {
-        if (activeFilter === opt.id) {
-          chip.style.background = '#4f46e5';
-          chip.style.color = '#fff';
-          chip.style.borderColor = '#6366f1';
-        } else {
-          chip.style.background = '#23262e';
-          chip.style.color = '#94a3b8';
-          chip.style.borderColor = '#3a3f4b';
-        }
-      };
-      updateChipStyle();
-      chip.onclick = () => {
-        activeFilter = opt.id;
-        Array.from(filterChipsWrap.children).forEach((c, idx) => {
-          c.style.background = (filterOptions[idx].id === activeFilter) ? '#4f46e5' : '#23262e';
-          c.style.color = (filterOptions[idx].id === activeFilter) ? '#fff' : '#94a3b8';
-          c.style.borderColor = (filterOptions[idx].id === activeFilter) ? '#6366f1' : '#3a3f4b';
-        });
-        renderList();
-      };
-      filterChipsWrap.appendChild(chip);
-    });
-    bCard.insertBefore(filterChipsWrap, actionRow);
-
-    btnSelectAllFiltered.onclick = () => {
-      currentFilteredList.forEach(n => selectedSet.add(n.name));
-      renderList();
-      updateSummary();
-    };
-
-    btnInvertFiltered.onclick = () => {
-      currentFilteredList.forEach(n => {
-        if (selectedSet.has(n.name)) selectedSet.delete(n.name);
-        else selectedSet.add(n.name);
-      });
-      renderList();
-      updateSummary();
-    };
-
-    btnClearSelected.onclick = () => {
-      selectedSet.clear();
-      renderList();
-      updateSummary();
-    };
-
-    searchInput.oninput = () => renderList();
-
-    // 底部操作按钮
-    const bFooter = document.createElement('div');
-    bFooter.style.cssText = 'display:flex; justify-content:flex-end; gap:8px;';
-
-    const cancelBatchBtn = document.createElement('button');
-    cancelBatchBtn.type = 'button';
-    cancelBatchBtn.className = 'acct-modal-btn cancel';
-    cancelBatchBtn.textContent = '取消';
-    cancelBatchBtn.onclick = () => batchOverlay.remove();
-
-    const confirmBatchBtn = document.createElement('button');
-    confirmBatchBtn.type = 'button';
-    confirmBatchBtn.className = 'acct-modal-btn confirm';
-    confirmBatchBtn.textContent = '确认加入队列 (+ 添加 0 个)';
-    confirmBatchBtn.disabled = true;
-    confirmBatchBtn.onclick = () => {
-      const addedList = Array.from(selectedSet);
-      batchOverlay.remove();
-      if (typeof onAddBatch === 'function') {
-        onAddBatch(addedList);
-      }
-    };
-
-    bFooter.appendChild(cancelBatchBtn);
-    bFooter.appendChild(confirmBatchBtn);
-    bCard.appendChild(bFooter);
-
-    batchOverlay.appendChild(bCard);
-    document.body.appendChild(batchOverlay);
-
-    renderList();
-    updateSummary();
-  }
-
-  // 编辑账号信息模态框
   function openEditProfileModal(p) {
     closeModal();
     const t = getT();
@@ -3266,7 +2395,7 @@ function injectExportButton() {}
     const purposeInput = document.createElement('textarea');
     purposeInput.className = 'hub-form-textarea';
     purposeInput.value = p.purpose || '';
-    purposeInput.placeholder = '例如：竞品技术调研、生产环境自动化测试、客服会话...';
+    purposeInput.placeholder = '例如：竞品技术调研、客服会话...';
     purposeRow.appendChild(purposeInput);
 
     // 3. 用量占比与明细
@@ -3292,290 +2421,6 @@ function injectExportButton() {}
     resetInput.value = p.tokenResetAt ? formatDateTime(p.tokenResetAt) : '';
     resetRow.appendChild(resetInput);
 
-    // 5. 账号独立网络代理模式选择
-    let currentProxyMode = p.proxyMode || 'inherit';
-    let currentCustom = (p.proxyCustom && typeof p.proxyCustom === 'object') ? { ...p.proxyCustom } : { type: 'http', host: '127.0.0.1', port: 7897 };
-
-    const proxyModeRow = document.createElement('div');
-    proxyModeRow.className = 'hub-form-row';
-    proxyModeRow.style.marginTop = '10px';
-    proxyModeRow.innerHTML = `<label class="hub-form-label">🌐 账号独立代理模式 (Connection Mode)</label>`;
-
-    const modeSelect = document.createElement('select');
-    modeSelect.className = 'hub-form-input';
-    modeSelect.style.cssText = 'padding:5px 8px; font-size:12px;';
-    modeSelect.innerHTML = `
-      <option value="inherit">🌐 跟随全局网络设置 (默认)</option>
-      <option value="system">🖥️ 强制走系统代理 / TUN 虚拟网卡 (System)</option>
-      <option value="mihomo">🛡️ 内置 Mihomo 专属出口队列 (多账号隔离)</option>
-      <option value="direct">⚡ 直接连接 (Direct - 禁用代理)</option>
-      <option value="custom">⚙️ 独立自定义代理 (手动指定 IP/端口)</option>
-    `;
-    modeSelect.value = currentProxyMode;
-    proxyModeRow.appendChild(modeSelect);
-
-    const modeTipEl = document.createElement('div');
-    modeTipEl.style.cssText = 'font-size:10.5px; color:#8a909d; margin-top:4px; line-height:1.4;';
-    proxyModeRow.appendChild(modeTipEl);
-
-    // 自定义代理配置行 (仅在选 custom 时显示)
-    const customConfigWrap = document.createElement('div');
-    customConfigWrap.style.cssText = 'display:none; background:#1b1e25; border:1px solid #3a3f4b; border-radius:6px; padding:8px; margin-top:6px; font-size:11.5px;';
-    customConfigWrap.innerHTML = `
-      <div style="font-size:11px; color:#a5b4fc; margin-bottom:4px; font-weight:600;">独立代理服务器地址:</div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <select id="acct-custom-type" style="background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:4px 6px; border-radius:4px; font-size:11px;">
-          <option value="http">HTTP</option>
-          <option value="socks5">SOCKS5</option>
-        </select>
-        <input type="text" id="acct-custom-host" placeholder="127.0.0.1" style="flex:1; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:4px 6px; border-radius:4px; font-size:11px;">
-        <input type="number" id="acct-custom-port" placeholder="7897" style="width:70px; background:#23262e; border:1px solid #3a3f4b; color:#e8eaf0; padding:4px 6px; border-radius:4px; font-size:11px;">
-      </div>
-    `;
-    // 代理地址可能来自导入的备份: 通过属性赋值, 不拼进 HTML (2026-11-22 审查 H1)
-    customConfigWrap.querySelector('#acct-custom-type').value = currentCustom.type === 'socks5' ? 'socks5' : 'http';
-    customConfigWrap.querySelector('#acct-custom-host').value = String(currentCustom.host || '127.0.0.1');
-    customConfigWrap.querySelector('#acct-custom-port').value = String(parseInt(currentCustom.port, 10) || 7897);
-    proxyModeRow.appendChild(customConfigWrap);
-
-    // 6. 专属代理出口队列 (Mihomo)
-    const proxyRow = document.createElement('div');
-    proxyRow.className = 'hub-form-row';
-    proxyRow.style.marginTop = '10px';
-    proxyRow.innerHTML = `<label class="hub-form-label">🛡️ 专属代理出口队列 (Mihomo 故障转移)</label>`;
-
-    const queueWrap = document.createElement('div');
-    queueWrap.style.cssText = 'background:#1e2128; border:1px solid #2d323e; border-radius:6px; padding:8px; font-size:11.5px;';
-
-    const queueNotice = document.createElement('div');
-    queueNotice.style.cssText = 'font-size:11px; padding:4px 8px; background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.25); border-radius:4px; margin-bottom:8px; display:none;';
-    queueWrap.appendChild(queueNotice);
-
-    const queueSummaryEl = document.createElement('div');
-    queueSummaryEl.style.cssText = 'font-size:10.5px; color:#8a909d; margin-bottom:6px;';
-    queueWrap.appendChild(queueSummaryEl);
-
-    let currentQueue = Array.isArray(p.proxyQueue) ? [...p.proxyQueue] : [];
-    let currentStrategy = p.proxyStrategy || 'fallback';
-    let allAvailableNodes = [];
-
-    const tagsBox = document.createElement('div');
-    tagsBox.style.cssText = 'max-height:120px; overflow-y:auto; min-height:28px; display:flex; flex-wrap:wrap; align-items:center; margin-bottom:8px; gap:4px;';
-
-    const renderQueueTags = () => {
-      tagsBox.innerHTML = '';
-      queueSummaryEl.textContent = `已配置 ${currentQueue.length} 个出口节点 (首节点为主出口，失败自动故障转移)`;
-      if (currentQueue.length === 0) {
-        tagsBox.innerHTML = '<span style="color:#64748b;font-style:italic;">未分配专属队列 (将跟随系统/全部可用节点)</span>';
-        return;
-      }
-      currentQueue.forEach((nodeName, idx) => {
-        const tag = document.createElement('span');
-        tag.style.cssText = 'display:inline-flex; align-items:center; background:rgba(99,102,241,0.18); color:#a5b4fc; border:1px solid rgba(99,102,241,0.35); border-radius:4px; padding:2px 6px; font-size:11px;';
-        
-        const titleSpan = document.createElement('span');
-        titleSpan.textContent = `${idx === 0 ? '👑 ' : `${idx + 1}. `}${nodeName}`;
-
-        const delSpan = document.createElement('span');
-        delSpan.style.cssText = 'margin-left:5px; cursor:pointer; color:#f87171; font-weight:bold;';
-        delSpan.textContent = '×';
-        delSpan.onclick = () => {
-          currentQueue.splice(idx, 1);
-          renderQueueTags();
-        };
-
-        tag.appendChild(titleSpan);
-        tag.appendChild(delSpan);
-        tagsBox.appendChild(tag);
-      });
-    };
-    renderQueueTags();
-    queueWrap.appendChild(tagsBox);
-
-    // 节点选择工具栏 (单选下拉 + 批量选择模态框 + 清空)
-    const addWrap = document.createElement('div');
-    addWrap.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
-
-    const nodeSelect = document.createElement('select');
-    nodeSelect.className = 'hub-form-input';
-    nodeSelect.style.cssText = 'flex:1; min-width:160px; padding:4px 8px; font-size:11.5px; height:28px;';
-    nodeSelect.innerHTML = '<option value="">-- 选择要加入队列的节点 --</option>';
-
-    ipcRenderer.invoke('mihomo:get-nodes').then((nodes) => {
-      allAvailableNodes = Array.isArray(nodes) ? nodes : [];
-      if (allAvailableNodes.length > 0) {
-        allAvailableNodes.forEach((n) => {
-          const opt = document.createElement('option');
-          opt.value = n.name;
-          opt.textContent = `[${String(n.type || '').toUpperCase()}] ${n.name}`;
-          nodeSelect.appendChild(opt);
-        });
-      } else {
-        nodeSelect.innerHTML = '<option value="">(尚未拉取机场订阅，请先在网络设置中同步)</option>';
-      }
-    }).catch(() => {});
-
-    const addBtn = document.createElement('button');
-    addBtn.type = 'button';
-    addBtn.className = 'acct-modal-btn';
-    addBtn.style.cssText = 'padding:4px 8px; font-size:11px; height:28px; flex-shrink:0;';
-    addBtn.textContent = '+ 添加';
-    addBtn.onclick = () => {
-      const val = nodeSelect.value;
-      if (val && !currentQueue.includes(val)) {
-        currentQueue.push(val);
-        renderQueueTags();
-      }
-    };
-
-    const btnBatchSelectModal = document.createElement('button');
-    btnBatchSelectModal.type = 'button';
-    btnBatchSelectModal.className = 'acct-modal-btn';
-    btnBatchSelectModal.style.cssText = 'padding:4px 10px; font-size:11px; height:28px; flex-shrink:0; background:#4f46e5; color:#fff; border-color:#6366f1;';
-    btnBatchSelectModal.textContent = '📦 批量选择节点...';
-    btnBatchSelectModal.onclick = () => {
-      openBatchNodeSelectModal({
-        allNodes: allAvailableNodes,
-        currentQueue,
-        onAddBatch: (addedList) => {
-          let newlyAdded = 0;
-          addedList.forEach(name => {
-            if (!currentQueue.includes(name)) {
-              currentQueue.push(name);
-              newlyAdded++;
-            }
-          });
-          renderQueueTags();
-          if (newlyAdded > 0) {
-            queueSummaryEl.textContent = `已成功批量加入 ${newlyAdded} 个节点！当前共 ${currentQueue.length} 个`;
-          }
-        }
-      });
-    };
-
-    const clearBtn = document.createElement('button');
-    clearBtn.type = 'button';
-    clearBtn.className = 'acct-modal-btn';
-    clearBtn.style.cssText = 'padding:4px 8px; font-size:11px; height:28px; flex-shrink:0; color:#94a3b8;';
-    clearBtn.textContent = '清空';
-    clearBtn.onclick = () => {
-      currentQueue = [];
-      renderQueueTags();
-    };
-
-    addWrap.appendChild(nodeSelect);
-    addWrap.appendChild(addBtn);
-    addWrap.appendChild(btnBatchSelectModal);
-    addWrap.appendChild(clearBtn);
-    queueWrap.appendChild(addWrap);
-
-    // 快捷批量添加快捷标签栏
-    const quickWrap = document.createElement('div');
-    quickWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:8px; padding-top:6px; border-top:1px dashed #2d323e;';
-    
-    const quickLabel = document.createElement('span');
-    quickLabel.style.cssText = 'font-size:10.5px; color:#8a909d; flex-shrink:0;';
-    quickLabel.textContent = '快捷批量:';
-    quickWrap.appendChild(quickLabel);
-
-    const makeQuickBtn = (label, filterFn) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.style.cssText = 'background:#1a1d24; border:1px solid #333948; color:#a5b4fc; border-radius:4px; padding:2px 6px; font-size:10.5px; cursor:pointer;';
-      btn.textContent = label;
-      btn.onmouseenter = () => btn.style.borderColor = '#6366f1';
-      btn.onmouseleave = () => btn.style.borderColor = '#333948';
-      btn.onclick = () => {
-        if (!allAvailableNodes || allAvailableNodes.length === 0) return;
-        const matching = allAvailableNodes.filter(filterFn).map(n => n.name);
-        let addedCount = 0;
-        matching.forEach(name => {
-          if (!currentQueue.includes(name)) {
-            currentQueue.push(name);
-            addedCount++;
-          }
-        });
-        renderQueueTags();
-        if (addedCount > 0) {
-          queueSummaryEl.textContent = `已快捷添加 ${addedCount} 个新节点！当前共 ${currentQueue.length} 个`;
-        }
-      };
-      return btn;
-    };
-
-    quickWrap.appendChild(makeQuickBtn('+ 全部可用', () => true));
-    quickWrap.appendChild(makeQuickBtn('+ 全部美国', n => /us|美国|united states|america|洛杉矶|圣何塞|西雅图|硅谷|纽约|芝加哥|凤凰城/i.test(n.name)));
-    quickWrap.appendChild(makeQuickBtn('+ 全部香港', n => /hk|香港|hong kong/i.test(n.name)));
-    quickWrap.appendChild(makeQuickBtn('+ 全部日本', n => /jp|日本|japan|东京|大阪/i.test(n.name)));
-    quickWrap.appendChild(makeQuickBtn('+ 全部新加坡', n => /sg|新加坡|singapore/i.test(n.name)));
-
-    const customMatchBtn = document.createElement('button');
-    customMatchBtn.type = 'button';
-    customMatchBtn.style.cssText = 'background:#1a1d24; border:1px dashed #4b5563; color:#94a3b8; border-radius:4px; padding:2px 6px; font-size:10.5px; cursor:pointer;';
-    customMatchBtn.textContent = '+ 按关键字...';
-    customMatchBtn.onclick = () => {
-      const kw = prompt('请输入要批量匹配并添加的关键字 (如: 0.1、专线、洛杉矶、IEPL):');
-      if (!kw || !kw.trim()) return;
-      const cleanKw = kw.trim().toLowerCase();
-      let addedCount = 0;
-      allAvailableNodes.forEach(n => {
-        if (n && n.name && n.name.toLowerCase().includes(cleanKw)) {
-          if (!currentQueue.includes(n.name)) {
-            currentQueue.push(n.name);
-            addedCount++;
-          }
-        }
-      });
-      renderQueueTags();
-      if (addedCount > 0) {
-        queueSummaryEl.textContent = `已根据关键词 [${cleanKw}] 批量加入 ${addedCount} 个节点！当前共 ${currentQueue.length} 个`;
-      } else {
-        alert(`未找到包含 "${cleanKw}" 的新节点`);
-      }
-    };
-    quickWrap.appendChild(customMatchBtn);
-    queueWrap.appendChild(quickWrap);
-
-    // 模式切换联动
-    const updateModeView = (mode) => {
-      currentProxyMode = mode;
-      if (mode === 'system') {
-        modeTipEl.textContent = '此账号将独立走系统网络代理与 TUN 虚拟网卡（绕过内置 Mihomo 内核）。';
-        modeTipEl.style.color = '#38bdf8';
-        customConfigWrap.style.display = 'none';
-        queueNotice.style.display = 'block';
-        queueNotice.textContent = '💡 提示：当前账号已设为独立走系统代理/TUN，实际连接直接使用系统网络，下方队列在切换至 Mihomo 时生效。';
-      } else if (mode === 'direct') {
-        modeTipEl.textContent = '此账号绕过任何系统代理、VPN 或 Mihomo 内核，直接发起原生网络连接。';
-        modeTipEl.style.color = '#fbbf24';
-        customConfigWrap.style.display = 'none';
-        queueNotice.style.display = 'block';
-        queueNotice.textContent = '💡 提示：当前账号已设为直接连接，流量将直连互联网。';
-      } else if (mode === 'custom') {
-        modeTipEl.textContent = '此账号流量将强制转发至下方指定的本地/局域网代理服务器。';
-        modeTipEl.style.color = '#c084fc';
-        customConfigWrap.style.display = 'block';
-        queueNotice.style.display = 'block';
-        queueNotice.textContent = '💡 提示：当前账号已设为独立自定义代理，下方队列在切换至 Mihomo 时生效。';
-      } else if (mode === 'mihomo') {
-        modeTipEl.textContent = '此账号强制由内置 Mihomo 托管并分配独立本地出口端口与专属故障转移队列。';
-        modeTipEl.style.color = '#818cf8';
-        customConfigWrap.style.display = 'none';
-        queueNotice.style.display = 'none';
-      } else {
-        // inherit
-        modeTipEl.textContent = '跟随设置中心全局网络策略（若全局开启 Mihomo 则走专属出口队列，否则走全局自适应/覆盖）。';
-        modeTipEl.style.color = '#8a909d';
-        customConfigWrap.style.display = 'none';
-        queueNotice.style.display = 'none';
-      }
-    };
-
-    modeSelect.onchange = () => updateModeView(modeSelect.value);
-    updateModeView(currentProxyMode);
-
-    proxyRow.appendChild(queueWrap);
-
     // 底部操作
     const actions = document.createElement('div');
     actions.className = 'acct-modal-actions';
@@ -3595,12 +2440,6 @@ function injectExportButton() {}
       const newUsage = parseFloat(usageInput.value) || 0;
       const newReset = resetInput.value.trim();
 
-      const finalCustom = {
-        type: document.getElementById('acct-custom-type')?.value || 'http',
-        host: document.getElementById('acct-custom-host')?.value?.trim() || '127.0.0.1',
-        port: parseInt(document.getElementById('acct-custom-port')?.value, 10) || 7897,
-      };
-
       closeModal();
       await ipcRenderer.invoke('account:update-meta', {
         id: p.id,
@@ -3609,14 +2448,6 @@ function injectExportButton() {}
         usagePercent: newUsage,
         usageText: `${newUsage}%`,
         tokenResetAt: newReset ? formatDateTime(newReset) : '',
-      }).catch(() => {});
-
-      await ipcRenderer.invoke('account:set-proxy-queue', {
-        profileId: p.id,
-        proxyQueue: currentQueue,
-        proxyStrategy: currentStrategy,
-        proxyMode: currentProxyMode,
-        proxyCustom: finalCustom,
       }).catch(() => {});
 
       if (dockState.hubOpen) renderAccountHub();
@@ -3630,214 +2461,6 @@ function injectExportButton() {}
     card.appendChild(purposeRow);
     card.appendChild(usageRow);
     card.appendChild(resetRow);
-    card.appendChild(proxyModeRow);
-    card.appendChild(proxyRow);
-    card.appendChild(actions);
-
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
-    activeModal = overlay;
-  }
-
-  // 飞书多维表格同步配置模态框
-  async function openFeishuSettingsModal() {
-    closeModal();
-    const t = getT();
-    const overlay = document.createElement('div');
-    overlay.className = 'acct-modal-overlay';
-
-    const card = document.createElement('div');
-    card.className = 'acct-modal-card';
-    card.style.width = '480px';
-    card.style.maxHeight = '85vh';
-    card.style.display = 'flex';
-    card.style.flexDirection = 'column';
-    card.style.overflow = 'hidden';
-
-    const titleEl = document.createElement('div');
-    titleEl.className = 'acct-modal-title';
-    titleEl.textContent = t.feishuSyncSettings;
-    titleEl.style.flexShrink = '0';
-    titleEl.style.marginBottom = '12px';
-
-    const bodyScroll = document.createElement('div');
-    bodyScroll.style.flex = '1';
-    bodyScroll.style.overflowY = 'auto';
-    bodyScroll.style.paddingRight = '6px';
-    bodyScroll.style.display = 'flex';
-    bodyScroll.style.flexDirection = 'column';
-    bodyScroll.style.gap = '2px';
-
-    let cfg = {};
-    try {
-      cfg = (await ipcRenderer.invoke('feishu:get-config')) || {};
-    } catch {}
-
-    const createField = (label, value, placeholder = '', type = 'text') => {
-      const row = document.createElement('div');
-      row.className = 'hub-form-row';
-      row.innerHTML = `<label class="hub-form-label">${label}</label>`;
-      const input = document.createElement('input');
-      input.type = type;
-      input.className = 'hub-form-input';
-      input.value = value || '';
-      input.placeholder = placeholder;
-      row.appendChild(input);
-      return { row, input };
-    };
-
-    // 内置飞书引擎状态条
-    const cliStatusBox = document.createElement('div');
-    cliStatusBox.style.fontSize = '12px';
-    cliStatusBox.style.padding = '8px 12px';
-    cliStatusBox.style.borderRadius = '8px';
-    cliStatusBox.style.background = 'rgba(16, 185, 129, 0.15)';
-    cliStatusBox.style.color = '#34d399';
-    cliStatusBox.style.border = '1px solid rgba(16, 185, 129, 0.25)';
-    cliStatusBox.style.marginBottom = '8px';
-    cliStatusBox.style.display = 'flex';
-    cliStatusBox.style.alignItems = 'center';
-    cliStatusBox.style.gap = '8px';
-    cliStatusBox.innerHTML = '<span>⚡</span><span><strong>飞书 CLI:</strong> 已内置集成 (零系统依赖，免安装任何外部工具)</span>';
-
-    const appIdF = createField(t.feishuAppId, cfg.appId, 'cli_a1b2c3d4e5f6');
-    const secretF = createField(t.feishuAppSecret, cfg.appSecret, '••••••••••••••••', 'password');
-    const tokenF = createField(t.feishuAppToken, cfg.appToken, 'bascnXXXXXXXXXXXX');
-    const tableF = createField(t.feishuTableId, cfg.tableId, 'tblXXXXXXXXXXXX');
-
-    // 自动同步开关
-    const autoRow = document.createElement('div');
-    autoRow.className = 'hub-form-row';
-    autoRow.style.flexDirection = 'row';
-    autoRow.style.alignItems = 'center';
-    autoRow.style.justifyContent = 'space-between';
-    autoRow.innerHTML = `<label class="hub-form-label">${t.feishuAutoSync}</label>`;
-    const autoCheck = document.createElement('input');
-    autoCheck.type = 'checkbox';
-    autoCheck.checked = !!cfg.autoSync;
-    autoRow.appendChild(autoCheck);
-
-    // 自动按重置时间从早到晚排序开关 (Dock 从左到右)
-    const sortRow = document.createElement('div');
-    sortRow.className = 'hub-form-row';
-    sortRow.style.flexDirection = 'row';
-    sortRow.style.alignItems = 'center';
-    sortRow.style.justifyContent = 'space-between';
-    sortRow.innerHTML = '<label class="hub-form-label">同步后按重置时间升序排序 (Dock从左到右)</label>';
-    const sortCheck = document.createElement('input');
-    sortCheck.type = 'checkbox';
-    sortCheck.checked = cfg.sortByResetTime !== false;
-    sortRow.appendChild(sortCheck);
-
-    const intervalF = createField(t.feishuInterval, cfg.syncIntervalMinutes || 5, '5', 'number');
-
-    const intervalTip = document.createElement('div');
-    intervalTip.style.fontSize = '11px';
-    intervalTip.style.color = '#38bdf8';
-    intervalTip.style.marginTop = '-6px';
-    intervalTip.style.marginBottom = '6px';
-    intervalTip.style.lineHeight = '1.4';
-    intervalTip.textContent = '💡 开启后后台定时自动拉取飞书最新用量与重置时间，并实时驱动底部切换栏 (Dock) 使用环与智能排序。';
-
-    // 字段映射折叠区
-    const fMapTitle = document.createElement('div');
-    fMapTitle.style.fontSize = '12px';
-    fMapTitle.style.fontWeight = '600';
-    fMapTitle.style.marginTop = '10px';
-    fMapTitle.style.color = '#38bdf8';
-    fMapTitle.textContent = `📋 ${t.feishuFieldMap}`;
-
-    const fm = cfg.fieldMap || {};
-    const mapNameF = createField('账号名称列', fm.name || '账号名称');
-    const mapPurposeF = createField('主要用途列', fm.purpose || '主要用途');
-    const mapUsageF = createField('当前用量列', fm.usage || '当前用量');
-    const mapResetF = createField('重置时间列', fm.tokenReset || '重置时间');
-
-    // 状态提示
-    const statusBox = document.createElement('div');
-    statusBox.style.fontSize = '11px';
-    statusBox.style.color = '#94a3b8';
-    statusBox.style.margin = '8px 0';
-    statusBox.style.padding = '8px 10px';
-    statusBox.style.background = 'rgba(0, 0, 0, 0.25)';
-    statusBox.style.borderRadius = '6px';
-    statusBox.style.lineHeight = '1.4';
-    statusBox.textContent = cfg.lastSyncStatus || '尚未同步过多维表格数据';
-
-    // 底部常驻吸底操作栏 (固定在弹窗底部，绝不被表单滚动遮盖)
-    const actions = document.createElement('div');
-    actions.className = 'acct-modal-actions';
-    actions.style.flexShrink = '0';
-    actions.style.marginTop = '10px';
-    actions.style.paddingTop = '10px';
-    actions.style.borderTop = '1px solid rgba(255, 255, 255, 0.12)';
-
-    const cancelBtn = document.createElement('button');
-    cancelBtn.className = 'acct-modal-btn cancel';
-    cancelBtn.textContent = t.cancel;
-    cancelBtn.onclick = closeModal;
-
-    const saveAndSyncBtn = document.createElement('button');
-    saveAndSyncBtn.className = 'acct-modal-btn confirm';
-    saveAndSyncBtn.textContent = '保存并立即同步';
-    saveAndSyncBtn.onclick = async () => {
-      const minutesVal = Math.max(1, parseInt(intervalF.input.value, 10) || 5);
-      const newConfig = {
-        enabled: true,
-        syncMode: 'auto',
-        appId: appIdF.input.value.trim(),
-        appSecret: secretF.input.value.trim(),
-        appToken: tokenF.input.value.trim(),
-        tableId: tableF.input.value.trim(),
-        autoSync: autoCheck.checked,
-        sortByResetTime: sortCheck.checked,
-        syncIntervalMinutes: minutesVal,
-        fieldMap: {
-          name: mapNameF.input.value.trim() || '账号名称',
-          purpose: mapPurposeF.input.value.trim() || '主要用途',
-          usage: mapUsageF.input.value.trim() || '当前用量',
-          tokenReset: mapResetF.input.value.trim() || '重置时间',
-        },
-      };
-
-      saveAndSyncBtn.disabled = true;
-      saveAndSyncBtn.textContent = '同步中...';
-      await ipcRenderer.invoke('feishu:save-config', newConfig).catch(() => {});
-      try {
-        const res = await ipcRenderer.invoke('feishu:sync-now');
-        if (res && res.ok) {
-          showToast(`飞书配置已生效并完成同步：更新 ${res.updatedProfiles} 个账号`);
-        } else {
-          showToast(`飞书同步提示: ${(res && res.error) || '未知错误'}`);
-        }
-      } catch (err) {
-        showToast(`飞书同步失败: ${err.message}`);
-      }
-      closeModal();
-      if (dockState.hubOpen) renderAccountHub();
-    };
-
-    actions.appendChild(cancelBtn);
-    actions.appendChild(saveAndSyncBtn);
-
-    bodyScroll.appendChild(cliStatusBox);
-    bodyScroll.appendChild(appIdF.row);
-    bodyScroll.appendChild(secretF.row);
-    bodyScroll.appendChild(tokenF.row);
-    bodyScroll.appendChild(tableF.row);
-    bodyScroll.appendChild(autoRow);
-    bodyScroll.appendChild(sortRow);
-    bodyScroll.appendChild(intervalF.row);
-    bodyScroll.appendChild(intervalTip);
-    bodyScroll.appendChild(fMapTitle);
-    bodyScroll.appendChild(mapNameF.row);
-    bodyScroll.appendChild(mapPurposeF.row);
-    bodyScroll.appendChild(mapUsageF.row);
-    bodyScroll.appendChild(mapResetF.row);
-    bodyScroll.appendChild(statusBox);
-
-    card.appendChild(titleEl);
-    card.appendChild(bodyScroll);
     card.appendChild(actions);
 
     overlay.appendChild(card);
@@ -3914,17 +2537,7 @@ function injectExportButton() {}
       menu.appendChild(deleteItem);
     }
 
-    // 4. 网络代理设置
-    const proxyItem = document.createElement('div');
-    proxyItem.className = 'acct-context-item';
-    proxyItem.innerHTML = `<span>🌐</span><span>${t.networkProxy}</span>`;
-    proxyItem.onclick = () => {
-      closeContextMenu();
-      ipcRenderer.invoke('open-settings', 'tab-proxy');
-    };
-    menu.appendChild(proxyItem);
-
-    const menuHeight = 160;
+    const menuHeight = 140;
     const top = (e.clientY + menuHeight > window.innerHeight)
       ? Math.max(10, e.clientY - menuHeight)
       : e.clientY + 5;
@@ -4416,7 +3029,7 @@ function injectExportButton() {}
     };
     rightSection.appendChild(themeBtn);
 
-    // ⚙ 配置与自动化控制中心按钮 (Settings & Auto-Allow Center)
+    // ⚙ 配置与控制中心按钮 (Settings & Control Center)
     const settingsBtn = document.createElement('button');
     settingsBtn.id = 'acct-dock-settings-btn';
     settingsBtn.className = 'acct-dock-add-btn';
@@ -4425,23 +3038,6 @@ function injectExportButton() {}
     settingsBtn.style.fontSize = '13px';
     settingsBtn.innerHTML = '⚙';
     settingsBtn.title = t.settingsCenterTooltip;
-
-    // 右下角微型自动化状态指示圆点
-    const dot = document.createElement('span');
-    dot.id = 'acct-dock-settings-dot';
-    Object.assign(dot.style, {
-      position: 'absolute',
-      right: '1px',
-      bottom: '1px',
-      width: '7px',
-      height: '7px',
-      borderRadius: '50%',
-      backgroundColor: '#10b981',
-      border: '1.5px solid rgba(18, 18, 22, 0.9)',
-      pointerEvents: 'none',
-      transition: 'background-color 0.2s ease',
-    });
-    settingsBtn.appendChild(dot);
 
     settingsBtn.onclick = (e) => {
       e.stopPropagation();
@@ -4470,8 +3066,7 @@ function injectExportButton() {}
     if (newState) {
       dockState.profiles = newState.profiles || [];
       dockState.activeProfileId = newState.activeProfileId || 'default';
-      dockState.accountGroups = newState.accountGroups || ['默认群组'];
-      dockState.feishu = newState.feishu || null;
+      dockState.accountGroups = newState.accountGroups || ['Default'];
       if (typeof newState.dockPinned === 'boolean') {
         dockState.pinned = newState.dockPinned;
         if (dockState.pinned) {
@@ -4530,8 +3125,7 @@ function injectExportButton() {}
       if (res) {
         dockState.profiles = res.profiles || [];
         dockState.activeProfileId = res.activeProfileId || 'default';
-        dockState.accountGroups = res.accountGroups || ['默认群组'];
-        dockState.feishu = res.feishu || null;
+        dockState.accountGroups = res.accountGroups || ['Default'];
         if (typeof res.dockPinned === 'boolean') {
           dockState.pinned = res.dockPinned;
           if (dockState.pinned) {

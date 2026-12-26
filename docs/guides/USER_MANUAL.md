@@ -1,3 +1,5 @@
+> **Personal fork note:** sections about Auto-Allow, proxy/Mihomo, Feishu sync, exit-IP tooling and backup import/export do not apply to the `andres-kali` build — those features were removed. See the fork note at the top of the main README.
+
 # Muse Desktop 官方用户使用与配置全景手册 (User Manual)
 
 > **适用版本**：v1.5.24+  

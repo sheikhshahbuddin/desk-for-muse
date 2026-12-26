@@ -5,19 +5,6 @@ contextBridge.exposeInMainWorld('hotkeyAPI', {
   set: (bindings) => ipcRenderer.invoke('hotkeys-set', bindings),
 });
 
-contextBridge.exposeInMainWorld('automationAPI', {
-  get: () => ipcRenderer.invoke('automation-get'),
-  set: (updates) => ipcRenderer.invoke('automation-set', updates),
-  toggleSite: (hostname, enabled) => ipcRenderer.invoke('automation-toggle-site', hostname, enabled),
-  setAction: (actionKey, enabled) => ipcRenderer.invoke('automation-set-action', actionKey, enabled),
-  setSiteAction: (hostname, actionKey, enabled) => ipcRenderer.invoke('automation-set-site-action', hostname, actionKey, enabled),
-});
-
-contextBridge.exposeInMainWorld('proxyAPI', {
-  get: () => ipcRenderer.invoke('proxy-get'),
-  set: (config) => ipcRenderer.invoke('proxy-set', config),
-});
-
 contextBridge.exposeInMainWorld('settingsTabAPI', {
   onSwitchTab: (callback) => {
     ipcRenderer.on('switch-tab', (e, tabId) => {
@@ -69,49 +56,3 @@ contextBridge.exposeInMainWorld('lockAPI', {
   updateConfig: (cfg) => ipcRenderer.invoke('lock:update-config', cfg),
   lockNow: () => ipcRenderer.invoke('lock:lock-now'),
 });
-
-contextBridge.exposeInMainWorld('mihomoAPI', {
-  getConfig: () => ipcRenderer.invoke('mihomo:get-config'),
-  setConfig: (config) => ipcRenderer.invoke('mihomo:set-config', config),
-  restartKernel: () => ipcRenderer.invoke('mihomo:restart-kernel'),
-  stopKernel: () => ipcRenderer.invoke('mihomo:stop-kernel'),
-  startKernel: () => ipcRenderer.invoke('mihomo:start-kernel'),
-  chooseCustomBin: () => ipcRenderer.invoke('mihomo:choose-custom-bin'),
-  clearCustomBin: () => ipcRenderer.invoke('mihomo:clear-custom-bin'),
-  chooseLocalYaml: () => ipcRenderer.invoke('mihomo:choose-local-yaml'),
-  addSource: (payload) => ipcRenderer.invoke('mihomo:add-source', payload),
-  updateSource: (payload) => ipcRenderer.invoke('mihomo:update-source', payload),
-  removeSource: (sourceId) => ipcRenderer.invoke('mihomo:remove-source', sourceId),
-  syncSource: (sourceId) => ipcRenderer.invoke('mihomo:sync-source', sourceId),
-  syncAllSources: () => ipcRenderer.invoke('mihomo:sync-all-sources'),
-  syncSubscription: (subUrl) => ipcRenderer.invoke('mihomo:sync-subscription', subUrl),
-  getNodes: () => ipcRenderer.invoke('mihomo:get-nodes'),
-  testDelay: (proxyName) => ipcRenderer.invoke('mihomo:test-delay', proxyName),
-  getAccounts: () => ipcRenderer.invoke('account:get-state'),
-  setProfileQueue: (payload) => ipcRenderer.invoke('account:set-proxy-queue', payload),
-});
-
-// 出口 IP 检测与独立出口分配 (2026-11-22)
-contextBridge.exposeInMainWorld('exitAPI', {
-  checkAccounts: () => ipcRenderer.invoke('exit:check-accounts'),
-  probeNodes: () => ipcRenderer.invoke('exit:probe-nodes'),
-  plan: (opts) => ipcRenderer.invoke('exit:plan', opts),
-  apply: (opts) => ipcRenderer.invoke('exit:apply', opts),
-  getMonitor: () => ipcRenderer.invoke('exit:monitor-get'),
-  setMonitor: (patch) => ipcRenderer.invoke('exit:monitor-set', patch),
-  onProgress: (cb) => {
-    if (typeof cb !== 'function') return;
-    ipcRenderer.removeAllListeners('exit:progress');
-    ipcRenderer.on('exit:progress', (_e, p) => cb(p));
-  },
-});
-
-contextBridge.exposeInMainWorld('backupAPI', {
-  exportConfig: (opts) => ipcRenderer.invoke('config:export', opts),
-  importConfig: () => ipcRenderer.invoke('config:import'),
-  openDataDir: () => ipcRenderer.invoke('config:open-data-dir'),
-});
-
-
-
-

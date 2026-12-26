@@ -97,7 +97,7 @@
 <div class="card">
   <div class="icon-wrap">🌐</div>
   <h1>网络连接异常</h1>
-  <p class="desc">客户端无法建立与目标站点的安全网络连接。这通常是由于本地代理端口未启动或网络环境变化引起。</p>
+  <p class="desc">客户端无法建立与目标站点的安全网络连接。请检查网络连接后重试。</p>
 
   <div class="info-box">
     <div class="info-row">
@@ -109,20 +109,14 @@
       <span class="info-value" id="error-code">ERR_CONNECTION_CLOSED</span>
     </div>
     <div class="suggestion" id="suggestion-text">
-      💡 提示：如果您开启了 Clash Verge TUN 模式，点击下方【一键切换为自适应系统代理】即可自动恢复访问。
+      💡 提示：请确认设备已联网，然后点击重新连接。
     </div>
   </div>
 
   <div class="actions">
-    <button class="btn btn-primary" id="btn-self-heal">
-      <span>⚡</span> 一键切换为【自适应系统代理】并重试
-    </button>
     <div style="display:flex; gap:10px;">
       <button class="btn btn-secondary" id="btn-retry" style="flex:1;">
         <span>🔄</span> 重新连接
-      </button>
-      <button class="btn btn-secondary" id="btn-open-proxy" style="flex:1;">
-        <span>⚙️</span> 网络设置
       </button>
     </div>
   </div>
@@ -153,10 +147,8 @@ document.getElementById('target-url').textContent = targetUrl;
 document.getElementById('error-code').textContent = `[${errCode}] ${errDesc || ''}`;
 
 const suggestionEl = document.getElementById('suggestion-text');
-if (String(errCode).includes('-130') || String(errDesc).includes('PROXY')) {
-  suggestionEl.innerHTML = '⚠️ <strong>手动代理配置异常</strong>：当前设置的代理端口无法连通。点击上方绿色按钮切换为【自适应系统代理 / TUN 模式】即可瞬间自愈。';
-} else if (String(errCode).includes('-7') || String(errDesc).includes('TIMED_OUT')) {
-  suggestionEl.innerHTML = '⏳ <strong>网络握手超时</strong>：目标服务器响应延迟。若使用本地代理，请确认代理软件已启动。';
+if (String(errCode).includes('-7') || String(errDesc).includes('TIMED_OUT')) {
+  suggestionEl.innerHTML = '⏳ <strong>网络握手超时</strong>：目标服务器响应延迟，请稍后重试。';
 }
 
 let countdown = 10;
@@ -191,20 +183,7 @@ function retry() {
 
 document.getElementById('btn-retry').onclick = () => retry();
 
-document.getElementById('btn-self-heal').onclick = async () => {
-  if (window.offlineAPI && window.offlineAPI.selfHealToSystem) {
-    try {
-      await window.offlineAPI.selfHealToSystem();
-    } catch {}
-  }
-  retry();
-};
 
-document.getElementById('btn-open-proxy').onclick = () => {
-  if (window.offlineAPI && window.offlineAPI.openProxySettings) {
-    window.offlineAPI.openProxySettings();
-  }
-};
 </script>
 </body>
 </html>
