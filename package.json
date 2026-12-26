@@ -1,0 +1,112 @@
+{
+  "author": "Gc",
+  "build": {
+    "appId": "ai.muse.desktop",
+    "compression": "maximum",
+    "electronLanguages": [
+      "zh-CN",
+      "en-US",
+      "zh-TW"
+    ],
+    "afterPack": "scripts/cleanup-locales.js",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "src/**/*.js",
+      "hotkeys.html",
+      "lock.html",
+      "offline.html",
+      "preload-chat-export.js",
+      "preload-lock.js",
+      "preload-popup.js",
+      "preload-settings.js",
+      "assets/**/*",
+      "package.json",
+      "!**/*.bak-*"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false,
+      "perMachine": false,
+      "shortcutName": "Muse"
+    },
+    "portable": {
+      "artifactName": "Muse-Portable-${version}.${ext}"
+    },
+    "productName": "Muse",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "linux": {
+      "icon": "assets/icons",
+      "executableName": "muse",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Muse"
+        }
+      },
+      "category": "Network;Chat;Utility",
+      "maintainer": "Gc <xusofty-cyber>",
+      "target": [
+        "AppImage",
+        "deb",
+        "tar.gz"
+      ]
+    },
+    "deb": {
+      "afterInstall": "scripts/linux-after-install.sh"
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": "universal"
+        },
+        {
+          "target": "zip",
+          "arch": "universal"
+        }
+      ]
+    },
+    "electronFuses": {
+      "enableCookieEncryption": true,
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false
+    },
+    "publish": null
+  },
+  "description": "Muse for Desktop (Windows, macOS, Linux): your personal AI agent in a native desktop app",
+  "devDependencies": {
+    "electron": "^44.6.0",
+    "electron-builder": "^26.15.3"
+  },
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "name": "muse-desktop",
+  "private": true,
+  "productName": "Muse",
+  "desktopName": "muse",
+  "scripts": {
+    "dist": "electron-builder --win portable nsis",
+    "dist:win": "electron-builder --win portable nsis",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:linux:tar": "electron-builder --linux tar.gz",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "start": "electron . --no-sandbox",
+    "check:links": "node scripts/check-link-rules.js",
+    "test": "npm run check:links && node test/test-state-migration.js"
+  },
+  "version": "1.5.34-clean.2"
+}

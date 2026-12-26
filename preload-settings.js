@@ -1,0 +1,58 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('hotkeyAPI', {
+  get: () => ipcRenderer.invoke('hotkeys-get'),
+  set: (bindings) => ipcRenderer.invoke('hotkeys-set', bindings),
+});
+
+contextBridge.exposeInMainWorld('settingsTabAPI', {
+  onSwitchTab: (callback) => {
+    ipcRenderer.on('switch-tab', (e, tabId) => {
+      if (typeof callback === 'function') callback(tabId);
+    });
+  },
+});
+
+contextBridge.exposeInMainWorld('themeAPI', {
+  get: () => ipcRenderer.invoke('theme-get'),
+  set: (theme) => ipcRenderer.invoke('theme-set', theme),
+  onChanged: (callback) => {
+    ipcRenderer.on('theme:changed', (e, t) => {
+      if (typeof callback === 'function') callback(t);
+    });
+  },
+});
+
+contextBridge.exposeInMainWorld('uiAPI', {
+  get: () => ipcRenderer.invoke('ui-settings-get'),
+  set: (settings) => ipcRenderer.invoke('ui-settings-set', settings),
+  onChanged: (callback) => {
+    ipcRenderer.on('ui-settings:changed', (e, u) => {
+      if (typeof callback === 'function') callback(u);
+    });
+  },
+});
+
+contextBridge.exposeInMainWorld('localeAPI', {
+  get: () => ipcRenderer.invoke('locale-get'),
+  set: (locale) => ipcRenderer.invoke('locale-set', locale),
+  onChanged: (callback) => {
+    ipcRenderer.on('locale:changed', (e, loc) => {
+      if (typeof callback === 'function') callback(loc);
+    });
+  },
+});
+
+contextBridge.exposeInMainWorld('connectorAPI', {
+  openMuse: () => ipcRenderer.invoke('connector-open-muse'),
+  resetGoogleSession: () => ipcRenderer.invoke('google-session-reset'),
+});
+
+contextBridge.exposeInMainWorld('lockAPI', {
+  getStatus: () => ipcRenderer.invoke('lock:get-status'),
+  setPassword: (pwd) => ipcRenderer.invoke('lock:set-password', pwd),
+  changePassword: (oldPwd, newPwd) => ipcRenderer.invoke('lock:change-password', oldPwd, newPwd),
+  disableLock: (pwd) => ipcRenderer.invoke('lock:disable', pwd),
+  updateConfig: (cfg) => ipcRenderer.invoke('lock:update-config', cfg),
+  lockNow: () => ipcRenderer.invoke('lock:lock-now'),
+});

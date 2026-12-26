@@ -1,0 +1,1294 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Settings & Hotkeys</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg-main: #16181d;
+    --bg-card: #1d2028;
+    --bg-card-sel: #202432;
+    --bg-hover: #23262e;
+    --border-color: #262a33;
+    --border-card: #292d38;
+    --text-main: #e8eaf0;
+    --text-muted: #9aa0ae;
+    --text-dim: #8a909d;
+    --accent: #3b5bfd;
+    --accent-light: #7aa2ff;
+    --key-bg: #23262e;
+    --key-border: #3a3f4b;
+    --key-text: #d7dbe4;
+  }
+  body[data-theme="light"] {
+    --bg-main: #f6f8fa;
+    --bg-card: #ffffff;
+    --bg-card-sel: #edf2ff;
+    --bg-hover: #f1f3f9;
+    --border-color: #e1e4ea;
+    --border-card: #e2e6ef;
+    --text-main: #1a1f2c;
+    --text-muted: #626c7e;
+    --text-dim: #8892a4;
+    --accent: #2b59ff;
+    --accent-light: #2b59ff;
+    --key-bg: #f8fafc;
+    --key-border: #cbd5e1;
+    --key-text: #2d3748;
+  }
+  body {
+    margin: 0; padding: 18px 20px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg-main); color: var(--text-main);
+    user-select: none;
+    overflow-y: auto;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .tabs {
+    display: flex; gap: 6px; border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent; border: none; color: var(--text-muted);
+    padding: 6px 11px; font-size: 13px; font-weight: 600;
+    border-radius: 6px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+  .tab-btn.active { background: var(--bg-hover); color: var(--accent-light); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  h2 { margin: 0 0 4px; font-size: 16.5px; font-weight: 600; }
+  .hint { margin: 0 0 14px; font-size: 12px; color: var(--text-muted); }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--border-color);
+  }
+  .row .name { font-size: 13px; }
+  .key {
+    min-width: 180px; text-align: center;
+    font-family: Consolas, monospace; font-size: 12px;
+    background: var(--key-bg); color: var(--key-text);
+    border: 1px solid var(--key-border); border-radius: 6px;
+    padding: 6px 10px; cursor: pointer;
+  }
+  .key:hover { border-color: #5a6376; }
+  .key.capturing {
+    border-color: var(--accent-light); color: #fff;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 50% { background: #2c3350; } }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  button.action {
+    flex: 1; padding: 8px 0; font-size: 13px;
+    border-radius: 6px; cursor: pointer; border: 1px solid var(--key-border);
+    background: var(--bg-hover); color: var(--text-main);
+  }
+  button.action.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.action:disabled { opacity: 0.45; cursor: default; }
+  #msg { margin-top: 10px; font-size: 12px; min-height: 18px; }
+  #msg.ok { color: #7ee2a8; }
+  #msg.err { color: #ff9a9a; }
+
+  /* Settings styles */
+  .section-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--accent-light); margin: 14px 0 8px;
+  }
+  .auto-card {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 10px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .auto-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 0; border-bottom: 1px solid var(--border-color); font-size: 12.5px;
+  }
+  .auto-row:last-child { border-bottom: none; }
+  .auto-row span.sub { font-size: 11px; color: var(--text-dim); display: block; margin-top: 2px; }
+  .toggle-switch { cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent); }
+  .mode-card {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+    cursor: pointer; transition: all 0.2s ease;
+  }
+  .mode-card:hover {
+    border-color: #5a6376;
+  }
+  .mode-card.selected {
+    border-color: var(--accent); background: var(--bg-card-sel);
+  }
+  .mode-header {
+    display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600;
+  }
+  .mode-title {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mode-desc {
+    font-size: 11.5px; color: var(--text-dim); margin-top: 4px; line-height: 1.4; padding-left: 24px;
+  }
+  .badge {
+    display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 500;
+  }
+  .quick-link {
+    display: inline-block; font-size: 11px; color: var(--accent-light); cursor: pointer; text-decoration: underline; margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-hotkeys-btn">Hotkeys</button>
+    <button class="tab-btn" id="tab-appearance-btn">Appearance & UI</button>
+    <button class="tab-btn" id="tab-security-btn">Security & Lock</button>
+  </div>
+
+  <div class="tab-content active" id="tab-hotkeys">
+    <h2 id="h2-hotkeys">Global Hotkeys</h2>
+    <p class="hint" id="hint-hotkeys">Click a hotkey, then press the new combination. Esc cancels.</p>
+    <div id="rows"></div>
+    <div class="actions">
+      <button class="action" id="reset">Reset defaults</button>
+      <button class="action primary" id="save" disabled>Save</button>
+    </div>
+    <p id="msg"></p>
+  </div>
+
+  <div class="tab-content" id="tab-appearance">
+    <h2 id="h2-appearance">Appearance & Display</h2>
+    <p class="hint" id="hint-appearance">Customize theme colors, interface language, and controls.</p>
+
+    <div class="section-title" id="sec-title-theme">Color Theme (主题风格)</div>
+
+    <!-- Theme 1: Dark -->
+    <div class="mode-card selected" id="card-theme-dark">
+      <div class="mode-header">
+        <div class="mode-title">
+          <input type="radio" name="theme-choice" id="rad-theme-dark" value="dark" checked>
+          <label for="rad-theme-dark" style="cursor:pointer;">🌙 Dark Theme (深色模式)</label>
+        </div>
+      </div>
+      <div class="mode-desc">
+        沉浸式暗黑调配色，保护视力，适合夜间或低光照环境下专注使用。
+      </div>
+    </div>
+
+    <!-- Theme 2: Light -->
+    <div class="mode-card" id="card-theme-light">
+      <div class="mode-header">
+        <div class="mode-title">
+          <input type="radio" name="theme-choice" id="rad-theme-light" value="light">
+          <label for="rad-theme-light" style="cursor:pointer;">☀️ Light Theme (浅色模式)</label>
+        </div>
+      </div>
+      <div class="mode-desc">
+        高清晰明亮雅致配色，文字锐利清晰，适合日光环境和明亮办公场景。
+      </div>
+    </div>
+
+    <!-- Theme 3: System -->
+    <div class="mode-card" id="card-theme-system">
+      <div class="mode-header">
+        <div class="mode-title">
+          <input type="radio" name="theme-choice" id="rad-theme-system" value="system">
+          <label for="rad-theme-system" style="cursor:pointer;" id="lbl-theme-system">💻 Follow System (跟随系统)</label>
+        </div>
+      </div>
+      <div class="mode-desc" id="desc-theme-system">
+        跟随系统的深浅色模式自动切换。
+      </div>
+    </div>
+
+    <div class="section-title" id="sec-title-lang">Language (界面语言)</div>
+    <!-- Language 1: English -->
+    <div class="mode-card" id="card-lang-en">
+      <div class="mode-header">
+        <div class="mode-title">
+          <input type="radio" name="lang-choice" id="rad-lang-en" value="en">
+          <label for="rad-lang-en" style="cursor:pointer;">🇺🇸 English (US)</label>
+        </div>
+      </div>
+      <div class="mode-desc" id="desc-lang-en">
+        Set application interface language to English.
+      </div>
+    </div>
+
+    <!-- Language 2: 简体中文 -->
+    <div class="mode-card" id="card-lang-zh">
+      <div class="mode-header">
+        <div class="mode-title">
+          <input type="radio" name="lang-choice" id="rad-lang-zh" value="zh-CN">
+          <label for="rad-lang-zh" style="cursor:pointer;">🇨🇳 简体中文 (Chinese)</label>
+        </div>
+      </div>
+      <div class="mode-desc" id="desc-lang-zh">
+        设置应用程序界面语言为简体中文。
+      </div>
+    </div>
+
+    <div class="section-title" id="sec-title-layout">Layout & Controls (界面布局与交互)</div>
+    <div class="auto-card">
+      <div class="auto-row">
+        <div>
+          <span id="txt-layout-title">左下角集成控制中心 (Left-Bottom Unified Center)</span>
+          <span class="sub" id="txt-layout-sub">右上角及右下角悬浮按钮已彻底移除以最大化释放网页可视空间；外观与安全设置均已聚合至左下角 ⚙ 按钮，点击即可随时唤出控制面板。</span>
+        </div>
+      </div>
+    </div>
+    <p id="theme-msg" style="margin-top:10px; font-size:12px; min-height:18px;"></p>
+  </div>
+
+  <div class="tab-content" id="tab-security">
+    <h2 id="h2-security">Security & Screen Lock</h2>
+    <p class="hint" id="hint-security">Protect your confidential conversations and accounts with a master lock password.</p>
+
+    <!-- Section 1: Master Lock Status -->
+    <div class="section-title" id="sec-title-master-lock">Master Lock (锁屏保护)</div>
+    <div class="auto-card">
+      <div class="auto-row" style="align-items: center;">
+        <div>
+          <span id="lbl-lock-status-title" style="font-weight: 600;">Lock Status</span>
+          <span class="sub" id="desc-lock-status">Master password screen lock is currently disabled.</span>
+        </div>
+        <span id="badge-lock-status" class="badge" style="background: rgba(154, 160, 174, 0.15); color: var(--text-dim); border: 1px solid rgba(154, 160, 174, 0.3);">Disabled</span>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="action primary" id="btn-setup-lock" style="flex:1; min-width:140px;">Set Master Password</button>
+        <button class="action" id="btn-change-pwd" style="flex:1; min-width:140px; display:none;">Change Password</button>
+        <button class="action" id="btn-lock-now" style="flex:1; min-width:120px; display:none;">🔒 Lock Now</button>
+        <button class="action" id="btn-disable-lock" style="flex:1; min-width:120px; color:#ff9a9a; border-color:#ff9a9a33; display:none;">Disable Lock</button>
+      </div>
+      <div id="lock-status-msg" style="margin-top:8px; font-size:12px; min-height:16px;"></div>
+    </div>
+
+    <!-- Section 2: Inactivity Auto-Lock -->
+    <div class="section-title" id="sec-title-autolock">Auto-Lock (无操作定时自动锁屏)</div>
+    <div class="auto-card">
+      <div class="auto-row">
+        <div>
+          <span id="lbl-autolock-enable">Enable Auto-Lock on Idle</span>
+          <span class="sub" id="desc-autolock-enable">Automatically lock the screen after a period of user inactivity.</span>
+        </div>
+        <input type="checkbox" id="chk-autolock" class="toggle-switch">
+      </div>
+      <div class="auto-row" id="row-autolock-time" style="margin-top: 6px;">
+        <div>
+          <span id="lbl-autolock-duration">Lock After Inactivity</span>
+          <span class="sub" id="desc-autolock-duration">Select how long to wait before locking interface.</span>
+        </div>
+        <select id="sel-autolock-minutes" style="background:var(--key-bg); border:1px solid var(--key-border); color:var(--text-main); padding:4px 8px; border-radius:6px; font-size:12px;">
+          <option value="1">1 minute (1 分钟)</option>
+          <option value="5">5 minutes (5 分钟)</option>
+          <option value="15" selected>15 minutes (15 分钟)</option>
+          <option value="30">30 minutes (30 分钟)</option>
+          <option value="60">60 minutes (1 小时)</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+        <button class="action primary" id="btn-save-autolock" style="padding:6px 16px; font-size:12px; flex:0;">Save Settings</button>
+      </div>
+      <div id="autolock-msg" style="margin-top:8px; font-size:12px; min-height:16px;"></div>
+    </div>
+
+    <!-- Section 3: Lock Shortcut -->
+    <div class="section-title" id="sec-title-lock-shortcut">Lock Shortcut (快捷键锁屏)</div>
+    <div class="auto-card">
+      <div class="auto-row">
+        <div>
+          <span id="lbl-lock-shortcut">Global Lock Shortcut</span>
+          <span class="sub" id="desc-lock-shortcut">Press this shortcut anywhere in the system to immediately lock the screen.</span>
+        </div>
+        <span id="txt-lock-shortcut" style="font-family: Consolas, monospace; font-size: 12px; background: var(--key-bg); color: var(--key-text); border: 1px solid var(--key-border); border-radius: 6px; padding: 4px 10px;">Ctrl+Shift+L</span>
+      </div>
+      <div style="text-align:right; margin-top:8px;">
+        <a class="quick-link" id="link-goto-hotkeys">Configure shortcut in Hotkeys tab (在快捷键标签页中修改)</a>
+      </div>
+    </div>
+
+    <!-- Section 4: Connectors & OAuth -->
+    <div class="section-title" id="sec-title-connector" style="margin-top:20px;">第三方连接器与安全授权 (Connectors & OAuth)</div>
+    <div class="auto-card">
+      <div style="font-size:12.5px; font-weight:600; color:var(--text-main); margin-bottom:4px;" id="txt-conn-title">Google 账号连接与安全风控解除</div>
+      <div style="font-size:11.5px; color:var(--text-dim); line-height:1.45; margin-bottom:10px;" id="txt-conn-desc">
+        Google 官方安全规范（RFC 8252）禁止在桌面客户端内嵌窗口直接输入密码登录。建议在默认浏览器中登录 muse.ai 绑定 Google 账号，绑定后在客户端按 F5 刷新即可同步。若曾被 Google 风控拦截，可一键重置会话缓存。
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="action" id="btn-open-muse-browser" style="flex:1; min-width:180px; font-size:12px; padding:7px 0;">🌐 在默认浏览器打开 muse.ai</button>
+        <button class="action" id="btn-reset-google-cache" style="flex:1; min-width:180px; font-size:12px; padding:7px 0;">🧹 重置 Google 登录与风控缓存</button>
+      </div>
+      <div id="conn-msg" style="margin-top:8px; font-size:11.5px; min-height:16px;"></div>
+    </div>
+  </div>
+
+  <!-- Password Dialog Modal -->
+  <div id="pwd-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:var(--bg-card); border:1px solid var(--border-card); border-radius:12px; width:360px; max-width:90%; padding:20px; box-shadow:0 12px 36px rgba(0,0,0,0.4);">
+      <h3 id="pwd-modal-title" style="margin:0 0 8px; font-size:15px; font-weight:600;">Set Master Password</h3>
+      <p id="pwd-modal-desc" style="margin:0 0 16px; font-size:12px; color:var(--text-muted); line-height:1.4;">Enter a master password (minimum 4 characters) to secure the app.</p>
+      
+      <div id="pwd-field-old" style="margin-bottom:12px; display:none;">
+        <label id="lbl-pwd-old" style="font-size:11.5px; color:var(--text-dim); display:block; margin-bottom:4px;">Current Password</label>
+        <input type="password" id="inp-pwd-old" style="width:100%; background:var(--key-bg); border:1px solid var(--key-border); color:var(--text-main); padding:8px 10px; border-radius:6px; font-size:13px; box-sizing:border-box;">
+      </div>
+      
+      <div id="pwd-field-new" style="margin-bottom:12px;">
+        <label id="lbl-pwd-new" style="font-size:11.5px; color:var(--text-dim); display:block; margin-bottom:4px;">New Password</label>
+        <input type="password" id="inp-pwd-new" style="width:100%; background:var(--key-bg); border:1px solid var(--key-border); color:var(--text-main); padding:8px 10px; border-radius:6px; font-size:13px; box-sizing:border-box;" placeholder="At least 4 characters">
+      </div>
+
+      <div id="pwd-field-confirm" style="margin-bottom:14px;">
+        <label id="lbl-pwd-confirm" style="font-size:11.5px; color:var(--text-dim); display:block; margin-bottom:4px;">Confirm Password</label>
+        <input type="password" id="inp-pwd-confirm" style="width:100%; background:var(--key-bg); border:1px solid var(--key-border); color:var(--text-main); padding:8px 10px; border-radius:6px; font-size:13px; box-sizing:border-box;" placeholder="Re-enter password">
+      </div>
+
+      <div id="pwd-modal-err" style="color:#ff9a9a; font-size:11.5px; margin-bottom:12px; min-height:16px;"></div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="action" id="btn-pwd-cancel" style="padding:6px 14px; font-size:12px; flex:0;">Cancel</button>
+        <button class="action primary" id="btn-pwd-confirm" style="padding:6px 18px; font-size:12px; flex:0;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const I18N_SETTINGS = {
+  en: {
+    tabHotkeys: 'Hotkeys',
+    tabAppearance: 'Appearance & UI',
+    hotkeysTitle: 'Global Hotkeys',
+    hotkeysHint: 'Click a hotkey, then press the new combination. Esc cancels.',
+    resetDefaults: 'Reset defaults',
+    save: 'Save',
+    appearanceTitle: 'Appearance & Display',
+    appearanceHint: 'Customize theme colors, interface language, and controls.',
+    colorThemeTitle: 'Color Theme',
+    darkThemeTitle: '🌙 Dark Theme',
+    darkThemeDesc: 'Immersive dark theme to protect vision in low-light environments.',
+    lightThemeTitle: '☀️ Light Theme',
+    lightThemeDesc: 'High-contrast bright theme, crisp text for daytime office work.',
+    systemThemeTitle: '💻 Follow System',
+    systemThemeDesc: 'Automatically switch based on operating system theme preference.',
+    langSectionTitle: 'Language (界面语言)',
+    langEnTitle: '🇺🇸 English (US)',
+    langEnDesc: 'Set application interface language to English.',
+    langZhTitle: '🇨🇳 简体中文 (Chinese)',
+    langZhDesc: '设置应用程序界面语言为简体中文。',
+    layoutTitle: 'Layout & Controls',
+    layoutCenterTitle: 'Left-Bottom Unified Control Center',
+    layoutCenterDesc: 'Floating widgets have been consolidated into the left-bottom ⚙ button to maximize browsing space.',
+    connectorSecTitle: 'Connectors & Third-Party Auth (第三方连接器与安全授权)',
+    connCardTitle: 'Google Account Connection & Security Unlock (Google 账号连接与安全风控解除)',
+    connCardDesc: 'Google policy (RFC 8252) blocks password entry inside embedded desktop windows. We recommend signing into muse.ai in your default browser to connect Google, then press F5 in Muse to sync. If previously blocked, you can reset Google session flags below.',
+    btnOpenMuseText: '🌐 Open muse.ai in Default Browser',
+    btnResetGoogleText: '🧹 Reset Google Session Cache',
+    tabSecurity: 'Security & Lock',
+    securityTitle: 'Security & Screen Lock',
+    securityHint: 'Protect your confidential conversations and accounts with a master lock password.',
+    masterLockTitle: 'Master Lock (锁屏保护)',
+    lockStatusDisabled: 'Master password screen lock is currently disabled.',
+    lockStatusEnabled: 'Screen lock is active and protecting your sessions.',
+    badgeDisabled: 'Disabled',
+    badgeEnabled: 'Enabled',
+    btnSetupLockText: 'Set Master Password',
+    btnChangePwdText: 'Change Password',
+    btnLockNowText: '🔒 Lock Now',
+    btnDisableLockText: 'Disable Lock',
+    autoLockSecTitle: 'Auto-Lock (无操作定时自动锁屏)',
+    autoLockEnableLabel: 'Enable Auto-Lock on Idle',
+    autoLockEnableDesc: 'Automatically lock the screen after a period of user inactivity.',
+    autoLockDurationLabel: 'Lock After Inactivity',
+    autoLockDurationDesc: 'Select how long to wait before locking interface.',
+    btnSaveAutoLockText: 'Save Settings',
+    lockShortcutSecTitle: 'Lock Shortcut (快捷键锁屏)',
+    lockShortcutLabel: 'Global Lock Shortcut',
+    lockShortcutDesc: 'Press this shortcut anywhere in the system to immediately lock the screen.',
+    linkGotoHotkeysText: 'Configure shortcut in Hotkeys tab (在快捷键标签页中修改)',
+    modalTitleSetup: 'Set Master Password',
+    modalDescSetup: 'Enter a master password (minimum 4 characters) to secure the app.',
+    modalTitleChange: 'Change Master Password',
+    modalDescChange: 'Verify your current password, then enter a new master password.',
+    modalTitleDisable: 'Disable Master Lock',
+    modalDescDisable: 'Enter your current password to disable screen lock.',
+    modalLblOldPwd: 'Current Password',
+    modalLblNewPwd: 'New Password',
+    modalLblConfirmPwd: 'Confirm Password',
+    modalBtnCancel: 'Cancel',
+    modalBtnConfirm: 'Confirm',
+    errPwdMismatch: 'Passwords do not match.',
+    errPwdLength: 'Password must be at least 4 characters.',
+    errPwdRequired: 'Password cannot be empty.',
+  },
+  'zh-CN': {
+    tabHotkeys: '快捷键',
+    tabAppearance: '外观与语言',
+    tabSecurity: '安全与锁屏',
+    hotkeysTitle: '全局快捷键',
+    hotkeysHint: '点击快捷键输入框，直接按下新的键盘按键组合；按 Esc 键可取消。',
+    resetDefaults: '恢复默认值',
+    save: '保存修改',
+    appearanceTitle: '外观与界面设置',
+    appearanceHint: '定制颜色主题、界面显示语言与控件显示规则。',
+    colorThemeTitle: '主题风格 (Color Theme)',
+    darkThemeTitle: '🌙 深色模式 (Dark Theme)',
+    darkThemeDesc: '沉浸式暗黑调配色，保护视力，适合夜间或低光照环境下专注使用。',
+    lightThemeTitle: '☀️ 浅色模式 (Light Theme)',
+    lightThemeDesc: '高清晰明亮雅致配色，文字锐利清晰，适合日光环境和明亮办公场景。',
+    systemThemeTitle: '💻 跟随系统 (Follow System)',
+    systemThemeDesc: '跟随操作系统的深浅色模式自动切换。',
+    langSectionTitle: '界面语言 (Language)',
+    langEnTitle: '🇺🇸 English (US)',
+    langEnDesc: 'Set application interface language to English.',
+    langZhTitle: '🇨🇳 简体中文 (Chinese)',
+    langZhDesc: '设置应用程序界面语言为简体中文。',
+    layoutTitle: '界面布局与交互',
+    layoutCenterTitle: '左下角集成控制中心 (Left-Bottom Unified Center)',
+    layoutCenterDesc: '右上角及右下角悬浮按钮已彻底移除以最大化释放网页可视空间；外观与安全设置均已聚合至左下角 ⚙ 按钮。',
+    connectorSecTitle: '第三方连接器与安全授权 (Connectors & OAuth)',
+    connCardTitle: 'Google 账号连接与安全风控解除',
+    connCardDesc: 'Google 官方安全规范（RFC 8252）禁止在桌面客户端内嵌窗口直接输入密码登录。建议在默认浏览器中登录 muse.ai 绑定 Google 账号，绑定后在客户端按 F5 刷新即可同步。若曾被 Google 风控拦截，可一键重置会话缓存。',
+    btnOpenMuseText: '🌐 在默认浏览器打开 muse.ai',
+    btnResetGoogleText: '🧹 重置 Google 登录与风控缓存',
+    securityTitle: '安全与锁屏保护',
+    securityHint: '设置主密码保护您的机密对话与多账号数据，离开电脑时自动或快捷键锁屏。',
+    masterLockTitle: '主锁屏保护 (Master Lock)',
+    lockStatusDisabled: '主密码锁屏保护当前处于停用状态。',
+    lockStatusEnabled: '主密码锁屏保护已启用，正在保护您的会话安全。',
+    badgeDisabled: '未启用',
+    badgeEnabled: '已启用',
+    btnSetupLockText: '设置主密码并启用',
+    btnChangePwdText: '修改主密码',
+    btnLockNowText: '🔒 立即锁屏',
+    btnDisableLockText: '停用锁屏',
+    autoLockSecTitle: '无操作自动锁屏 (Auto-Lock)',
+    autoLockEnableLabel: '启用空闲无操作自动锁屏',
+    autoLockEnableDesc: '当检测到键盘与鼠标在设定的时长内无任何活动时，自动锁定桌面界面。',
+    autoLockDurationLabel: '无操作超时锁定时间',
+    autoLockDurationDesc: '选择系统或应用空闲多久后自动进入锁屏状态。',
+    btnSaveAutoLockText: '保存设置',
+    lockShortcutSecTitle: '锁屏全局快捷键 (Shortcut)',
+    lockShortcutLabel: '全局快速锁屏组合键',
+    lockShortcutDesc: '在系统的任意界面按下该快捷键，即刻最小化并拉起全屏安全锁。',
+    linkGotoHotkeysText: '在快捷键标签页中自定义修改',
+    modalTitleSetup: '设置主密码',
+    modalDescSetup: '请输入至少 4 位主密码以启用锁屏保护。',
+    modalTitleChange: '修改主密码',
+    modalDescChange: '请输入当前密码以验证身份，随后设置新的主密码。',
+    modalTitleDisable: '停用锁屏保护',
+    modalDescDisable: '请输入当前主密码以停用锁屏保护功能。',
+    modalLblOldPwd: '当前主密码',
+    modalLblNewPwd: '新主密码',
+    modalLblConfirmPwd: '确认新密码',
+    modalBtnCancel: '取消',
+    modalBtnConfirm: '确认',
+    errPwdMismatch: '两次输入的密码不一致。',
+    errPwdLength: '密码长度至少需 4 个字符。',
+    errPwdRequired: '密码不能为空。',
+  }
+};
+
+function applySettingsLocale(loc) {
+  const lang = (loc === 'zh-CN') ? 'zh-CN' : 'en';
+  const t = I18N_SETTINGS[lang];
+  if (!t) return;
+
+  const tabHotkeysBtn = document.getElementById('tab-hotkeys-btn');
+  const tabAppearanceBtn = document.getElementById('tab-appearance-btn');
+  if (tabHotkeysBtn) tabHotkeysBtn.textContent = t.tabHotkeys;
+  if (tabAppearanceBtn) tabAppearanceBtn.textContent = t.tabAppearance;
+
+  const h2Hotkeys = document.getElementById('h2-hotkeys');
+  if (h2Hotkeys) h2Hotkeys.textContent = t.hotkeysTitle;
+  const hintHotkeys = document.getElementById('hint-hotkeys');
+  if (hintHotkeys) hintHotkeys.textContent = t.hotkeysHint;
+  const resetBtn = document.getElementById('reset');
+  if (resetBtn) resetBtn.textContent = t.resetDefaults;
+  const saveBtn = document.getElementById('save');
+  if (saveBtn) saveBtn.textContent = t.save;
+
+  const h2App = document.getElementById('h2-appearance');
+  if (h2App) h2App.textContent = t.appearanceTitle;
+  const hintApp = document.getElementById('hint-appearance');
+  if (hintApp) hintApp.textContent = t.appearanceHint;
+  const secTheme = document.getElementById('sec-title-theme');
+  if (secTheme) secTheme.textContent = t.colorThemeTitle;
+  const lblDark = document.querySelector('label[for="rad-theme-dark"]');
+  if (lblDark) lblDark.textContent = t.darkThemeTitle;
+  const descDark = document.querySelector('#card-theme-dark .mode-desc');
+  if (descDark) descDark.textContent = t.darkThemeDesc;
+  const lblLight = document.querySelector('label[for="rad-theme-light"]');
+  if (lblLight) lblLight.textContent = t.lightThemeTitle;
+  const descLight = document.querySelector('#card-theme-light .mode-desc');
+  if (descLight) descLight.textContent = t.lightThemeDesc;
+  const lblSys = document.getElementById('lbl-theme-system');
+  if (lblSys) lblSys.textContent = t.systemThemeTitle;
+  const descSys = document.getElementById('desc-theme-system');
+  if (descSys) descSys.textContent = t.systemThemeDesc;
+
+  const secLang = document.getElementById('sec-title-lang');
+  if (secLang) secLang.textContent = t.langSectionTitle;
+  const descLangEn = document.getElementById('desc-lang-en');
+  if (descLangEn) descLangEn.textContent = t.langEnDesc;
+  const descLangZh = document.getElementById('desc-lang-zh');
+  if (descLangZh) descLangZh.textContent = t.langZhDesc;
+
+  const secLayout = document.getElementById('sec-title-layout');
+  if (secLayout) secLayout.textContent = t.layoutTitle;
+  const txtLayoutTitle = document.getElementById('txt-layout-title');
+  if (txtLayoutTitle) txtLayoutTitle.textContent = t.layoutCenterTitle;
+  const txtLayoutSub = document.getElementById('txt-layout-sub');
+  if (txtLayoutSub) txtLayoutSub.textContent = t.layoutCenterDesc;
+
+  const tabSecurityBtn = document.getElementById('tab-security-btn');
+  if (tabSecurityBtn) tabSecurityBtn.textContent = t.tabSecurity;
+
+  const secConn = document.getElementById('sec-title-connector');
+  if (secConn) secConn.textContent = t.connectorSecTitle;
+  const txtConnTitle = document.getElementById('txt-conn-title');
+  if (txtConnTitle) txtConnTitle.textContent = t.connCardTitle;
+  const txtConnDesc = document.getElementById('txt-conn-desc');
+  if (txtConnDesc) txtConnDesc.textContent = t.connCardDesc;
+  const btnOpenMuse = document.getElementById('btn-open-muse-browser');
+  if (btnOpenMuse) btnOpenMuse.textContent = t.btnOpenMuseText;
+  const btnResetGoogle = document.getElementById('btn-reset-google-cache');
+  if (btnResetGoogle) btnResetGoogle.textContent = t.btnResetGoogleText;
+
+  const h2Sec = document.getElementById('h2-security');
+  if (h2Sec) h2Sec.textContent = t.securityTitle;
+  const hintSec = document.getElementById('hint-security');
+  if (hintSec) hintSec.textContent = t.securityHint;
+  const secMasterLock = document.getElementById('sec-title-master-lock');
+  if (secMasterLock) secMasterLock.textContent = t.masterLockTitle;
+  const btnSetupLock = document.getElementById('btn-setup-lock');
+  if (btnSetupLock) btnSetupLock.textContent = t.btnSetupLockText;
+  const btnChangePwd = document.getElementById('btn-change-pwd');
+  if (btnChangePwd) btnChangePwd.textContent = t.btnChangePwdText;
+  const btnLockNow = document.getElementById('btn-lock-now');
+  if (btnLockNow) btnLockNow.textContent = t.btnLockNowText;
+  const btnDisableLock = document.getElementById('btn-disable-lock');
+  if (btnDisableLock) btnDisableLock.textContent = t.btnDisableLockText;
+
+  const secAutoLock = document.getElementById('sec-title-autolock');
+  if (secAutoLock) secAutoLock.textContent = t.autoLockSecTitle;
+  const lblAutoLockEnable = document.getElementById('lbl-autolock-enable');
+  if (lblAutoLockEnable) lblAutoLockEnable.textContent = t.autoLockEnableLabel;
+  const descAutoLockEnable = document.getElementById('desc-autolock-enable');
+  if (descAutoLockEnable) descAutoLockEnable.textContent = t.autoLockEnableDesc;
+  const lblAutoLockDur = document.getElementById('lbl-autolock-duration');
+  if (lblAutoLockDur) lblAutoLockDur.textContent = t.autoLockDurationLabel;
+  const descAutoLockDur = document.getElementById('desc-autolock-duration');
+  if (descAutoLockDur) descAutoLockDur.textContent = t.autoLockDurationDesc;
+  const btnSaveAutoLock = document.getElementById('btn-save-autolock');
+  if (btnSaveAutoLock) btnSaveAutoLock.textContent = t.btnSaveAutoLockText;
+
+  const secLockShortcut = document.getElementById('sec-title-lock-shortcut');
+  if (secLockShortcut) secLockShortcut.textContent = t.lockShortcutSecTitle;
+  const lblLockShortcut = document.getElementById('lbl-lock-shortcut');
+  if (lblLockShortcut) lblLockShortcut.textContent = t.lockShortcutLabel;
+  const descLockShortcut = document.getElementById('desc-lock-shortcut');
+  if (descLockShortcut) descLockShortcut.textContent = t.lockShortcutDesc;
+  const linkGotoHotkeys = document.getElementById('link-goto-hotkeys');
+  if (linkGotoHotkeys) linkGotoHotkeys.textContent = t.linkGotoHotkeysText;
+  if (typeof refreshLockState === 'function') refreshLockState();
+}
+
+const api = window.hotkeyAPI;
+let labels = {}, defaults = {};
+let saved = {}, pending = {}, capturing = null;
+
+// Only actions that still have a default binding are shown. Stale bindings
+// or labels for actions removed from the defaults are dropped here, so they
+// are neither rendered nor saved back; a missing binding falls back to its
+// default instead of breaking the row.
+function pruneHotkeys() {
+  const ids = Object.keys(defaults);
+  if (!ids.length) return;
+  labels = Object.fromEntries(ids.filter((id) => id in labels).map((id) => [id, labels[id]]));
+  for (const id of ids) {
+    if (saved[id] == null) saved[id] = defaults[id];
+    if (pending[id] == null) pending[id] = defaults[id];
+  }
+  saved = Object.fromEntries(ids.map((id) => [id, saved[id]]));
+  pending = Object.fromEntries(ids.map((id) => [id, pending[id]]));
+  if (capturing && !ids.includes(capturing)) capturing = null;
+}
+
+function visibleHotkeyIds() {
+  const ids = Object.keys(defaults);
+  return Object.keys(labels).filter((id) => !ids.length || ids.includes(id));
+}
+
+const pretty = (acc) => String(acc || '').replace('CommandOrControl', 'Ctrl');
+
+function comboFromEvent(e) {
+  const parts = [];
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.altKey) parts.push('Alt');
+  if (e.shiftKey) parts.push('Shift');
+  if (e.metaKey) parts.push('Super');
+  let k = e.key;
+  if (k === ' ') k = 'Space';
+  else if (k === 'ArrowUp') k = 'Up';
+  else if (k === 'ArrowDown') k = 'Down';
+  else if (k === 'ArrowLeft') k = 'Left';
+  else if (k === 'ArrowRight') k = 'Right';
+  else if (k.length === 1) k = k.toUpperCase();
+  parts.push(k);
+  return parts.join('+');
+}
+
+const MODIFIER_KEYS = ['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'];
+
+function render() {
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  for (const id of visibleHotkeyIds()) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = labels[id];
+    const btn = document.createElement('button');
+    btn.className = 'key' + (capturing === id ? ' capturing' : '');
+    btn.textContent = capturing === id ? 'Press keys… (Esc cancels)' : pretty(pending[id]);
+    btn.onclick = () => {
+      capturing = (capturing === id) ? null : id;
+      setMsg('');
+      render();
+    };
+    row.appendChild(name);
+    row.appendChild(btn);
+    rows.appendChild(row);
+  }
+  const dirty = visibleHotkeyIds().some((id) => pending[id] !== saved[id]);
+  document.getElementById('save').disabled = !dirty;
+}
+
+function setMsg(text, cls) {
+  const m = document.getElementById('msg');
+  m.textContent = text;
+  m.className = cls || '';
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!capturing) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.key === 'Escape') { capturing = null; render(); return; }
+  if (MODIFIER_KEYS.includes(e.key)) return; // wait for the real key
+  const combo = comboFromEvent(e);
+  const clash = Object.keys(pending).find((id) => id !== capturing && pending[id].toLowerCase() === combo.toLowerCase());
+  if (clash) {
+    setMsg(`"${pretty(combo)}" is already used by "${labels[clash]}".`, 'err');
+    return;
+  }
+  pending[capturing] = combo;
+  capturing = null;
+  setMsg('');
+  render();
+}, true);
+
+document.getElementById('save').onclick = async () => {
+  setMsg('Saving…');
+  const payload = Object.fromEntries(visibleHotkeyIds().map((id) => [id, pending[id]]));
+  const res = await api.set(payload);
+  if (res && res.ok) {
+    saved = { ...pending };
+    setMsg('Hotkeys saved.', 'ok');
+  } else {
+    setMsg((res && res.error) || 'Could not save hotkeys.', 'err');
+  }
+  render();
+};
+
+document.getElementById('reset').onclick = () => {
+  pending = { ...defaults };
+  capturing = null;
+  setMsg('');
+  render();
+};
+
+// Tabs
+const tabHotkeysBtn = document.getElementById('tab-hotkeys-btn');
+const tabAppearanceBtn = document.getElementById('tab-appearance-btn');
+const tabSecurityBtn = document.getElementById('tab-security-btn');
+const tabHotkeys = document.getElementById('tab-hotkeys');
+const tabAppearance = document.getElementById('tab-appearance');
+const tabSecurity = document.getElementById('tab-security');
+
+function selectTab(btn, content) {
+  if (!btn || !content) { btn = tabHotkeysBtn; content = tabHotkeys; }
+  [tabHotkeysBtn, tabAppearanceBtn, tabSecurityBtn].forEach(b => b && b.classList.remove('active'));
+  [tabHotkeys, tabAppearance, tabSecurity].forEach(c => c && c.classList.remove('active'));
+  btn.classList.add('active');
+  content.classList.add('active');
+}
+
+tabHotkeysBtn.onclick = () => selectTab(tabHotkeysBtn, tabHotkeys);
+tabAppearanceBtn.onclick = () => {
+  selectTab(tabAppearanceBtn, tabAppearance);
+  loadThemeAndUI();
+};
+if (tabSecurityBtn) {
+  tabSecurityBtn.onclick = () => {
+    selectTab(tabSecurityBtn, tabSecurity);
+    refreshLockState();
+  };
+}
+
+// Only the three tabs above exist. Any other tab id (e.g. one sent by an
+// older build or a stale deep link) falls back to the Hotkeys tab.
+function showSettingsTab(tabId) {
+  const btn = {
+    'tab-hotkeys': tabHotkeysBtn, 'hotkeys': tabHotkeysBtn,
+    'tab-appearance': tabAppearanceBtn, 'appearance': tabAppearanceBtn,
+    'tab-security': tabSecurityBtn, 'security': tabSecurityBtn,
+  }[tabId] || tabHotkeysBtn;
+  if (btn) btn.click();
+}
+
+// --- Appearance & UI Settings Logic ---
+const themeApi = window.themeAPI;
+const uiApi = window.uiAPI;
+const cardThemeDark = document.getElementById('card-theme-dark');
+const cardThemeLight = document.getElementById('card-theme-light');
+const cardThemeSystem = document.getElementById('card-theme-system');
+const radThemeDark = document.getElementById('rad-theme-dark');
+const radThemeLight = document.getElementById('rad-theme-light');
+const radThemeSystem = document.getElementById('rad-theme-system');
+const chkAutoHide = document.getElementById('chk-auto-hide-buttons');
+const themeMsg = document.getElementById('theme-msg');
+
+function applySettingsWindowTheme(theme) {
+  if (theme === 'light') {
+    document.body.setAttribute('data-theme', 'light');
+  } else if (theme === 'dark') {
+    document.body.removeAttribute('data-theme');
+  } else {
+    // system
+    const isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    if (isLight) {
+      document.body.setAttribute('data-theme', 'light');
+    } else {
+      document.body.removeAttribute('data-theme');
+    }
+  }
+}
+
+function updateThemeCardsUI(theme) {
+  [cardThemeDark, cardThemeLight, cardThemeSystem].forEach(c => c.classList.remove('selected'));
+  if (theme === 'light') {
+    cardThemeLight.classList.add('selected');
+    radThemeLight.checked = true;
+  } else if (theme === 'system') {
+    cardThemeSystem.classList.add('selected');
+    radThemeSystem.checked = true;
+  } else {
+    cardThemeDark.classList.add('selected');
+    radThemeDark.checked = true;
+  }
+  applySettingsWindowTheme(theme);
+}
+
+async function selectTheme(theme) {
+  updateThemeCardsUI(theme);
+  if (!themeApi) return;
+  try {
+    const res = await themeApi.set(theme);
+    if (res && res.ok) {
+      themeMsg.style.color = '#7ee2a8';
+      themeMsg.textContent = `主题已即时切换为【${theme === 'light' ? '浅色模式' : theme === 'dark' ? '深色模式' : '跟随系统'}】！`;
+      setTimeout(() => { if (themeMsg.textContent.includes('主题已即时切换')) themeMsg.textContent = ''; }, 3000);
+    }
+  } catch (err) {
+    console.error('Failed to set theme:', err);
+  }
+}
+
+cardThemeDark.onclick = () => selectTheme('dark');
+cardThemeLight.onclick = () => selectTheme('light');
+cardThemeSystem.onclick = () => selectTheme('system');
+radThemeDark.onchange = () => selectTheme('dark');
+radThemeLight.onchange = () => selectTheme('light');
+radThemeSystem.onchange = () => selectTheme('system');
+
+// --- Language Settings Logic ---
+const localeApi = window.localeAPI;
+const cardLangEn = document.getElementById('card-lang-en');
+const cardLangZh = document.getElementById('card-lang-zh');
+const radLangEn = document.getElementById('rad-lang-en');
+const radLangZh = document.getElementById('rad-lang-zh');
+let currentSettingsLocale = 'en';
+
+function updateLangCardsUI(loc) {
+  currentSettingsLocale = (loc === 'zh-CN') ? 'zh-CN' : 'en';
+  [cardLangEn, cardLangZh].forEach(c => c && c.classList.remove('selected'));
+  if (currentSettingsLocale === 'zh-CN') {
+    if (cardLangZh) cardLangZh.classList.add('selected');
+    if (radLangZh) radLangZh.checked = true;
+  } else {
+    if (cardLangEn) cardLangEn.classList.add('selected');
+    if (radLangEn) radLangEn.checked = true;
+  }
+}
+
+async function selectLocale(loc) {
+  updateLangCardsUI(loc);
+  applySettingsLocale(loc);
+  if (localeApi) {
+    try {
+      await localeApi.set(loc);
+    } catch (e) {
+      console.error('Failed to set locale:', e);
+    }
+  }
+  try {
+    const data = await api.get();
+    if (data && data.labels) {
+      labels = data.labels || {};
+      pruneHotkeys();
+      render();
+    }
+  } catch (e) {}
+}
+
+if (cardLangEn) cardLangEn.onclick = () => selectLocale('en');
+if (cardLangZh) cardLangZh.onclick = () => selectLocale('zh-CN');
+if (radLangEn) radLangEn.onchange = () => selectLocale('en');
+if (radLangZh) radLangZh.onchange = () => selectLocale('zh-CN');
+
+if (chkAutoHide) {
+  chkAutoHide.onchange = async (e) => {
+    const enabled = e.target.checked;
+    if (!uiApi) return;
+    try {
+      const res = await uiApi.set({ autoHideButtons: enabled });
+      if (res && res.ok) {
+        themeMsg.style.color = '#7ee2a8';
+        themeMsg.textContent = enabled ? '已开启悬浮按钮自动隐藏' : '已关闭悬浮按钮自动隐藏';
+        setTimeout(() => { themeMsg.textContent = ''; }, 3000);
+      }
+    } catch (err) {
+      console.error('Failed to set UI setting:', err);
+    }
+  };
+}
+
+async function loadThemeAndUI() {
+  if (localeApi) {
+    try {
+      const loc = await localeApi.get();
+      updateLangCardsUI(loc);
+      applySettingsLocale(loc);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (themeApi) {
+    try {
+      const cur = await themeApi.get();
+      updateThemeCardsUI(cur || 'dark');
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (uiApi && chkAutoHide) {
+    try {
+      const u = await uiApi.get();
+      chkAutoHide.checked = (u && typeof u.autoHideButtons === 'boolean') ? u.autoHideButtons : true;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+}
+
+if (themeApi && themeApi.onChanged) {
+  themeApi.onChanged((newTheme) => {
+    updateThemeCardsUI(newTheme);
+  });
+}
+if (uiApi && uiApi.onChanged) {
+  uiApi.onChanged((newUi) => {
+    if (chkAutoHide && newUi && typeof newUi.autoHideButtons === 'boolean') {
+      chkAutoHide.checked = newUi.autoHideButtons;
+    }
+  });
+}
+
+const btnOpenMuseBrowser = document.getElementById('btn-open-muse-browser');
+if (btnOpenMuseBrowser) {
+  btnOpenMuseBrowser.onclick = () => {
+    if (window.connectorAPI && window.connectorAPI.openMuse) {
+      window.connectorAPI.openMuse();
+    }
+  };
+}
+
+const btnResetGoogleCache = document.getElementById('btn-reset-google-cache');
+if (btnResetGoogleCache) {
+  btnResetGoogleCache.onclick = async () => {
+    const cMsg = document.getElementById('conn-msg');
+    if (cMsg) {
+      cMsg.style.color = '#7aa2ff';
+      cMsg.textContent = '正在清理 Google 登录缓存与风控标记...';
+    }
+    try {
+      if (window.connectorAPI && window.connectorAPI.resetGoogleSession) {
+        const res = await window.connectorAPI.resetGoogleSession();
+        if (res && res.ok) {
+          if (cMsg) {
+            cMsg.style.color = '#7ee2a8';
+            cMsg.textContent = 'Google 会话缓存已成功重置，风控标记已解除！';
+          }
+        } else {
+          if (cMsg) {
+            cMsg.style.color = '#ff9a9a';
+            cMsg.textContent = '清理未发现相关缓存或执行失败。';
+          }
+        }
+      }
+    } catch (err) {
+      if (cMsg) {
+        cMsg.style.color = '#ff9a9a';
+        cMsg.textContent = '清理失败: ' + err.message;
+      }
+    }
+  };
+}
+
+if (window.settingsTabAPI) {
+  window.settingsTabAPI.onSwitchTab((tabId) => showSettingsTab(tabId));
+}
+
+// --- Security & Master Screen Lock Logic ---
+const lockApi = window.lockAPI;
+let currentLockStatus = null;
+let modalMode = 'setup'; // 'setup' | 'change' | 'disable'
+
+const badgeLockStatus = document.getElementById('badge-lock-status');
+const descLockStatus = document.getElementById('desc-lock-status');
+const btnSetupLock = document.getElementById('btn-setup-lock');
+const btnChangePwd = document.getElementById('btn-change-pwd');
+const btnLockNow = document.getElementById('btn-lock-now');
+const btnDisableLock = document.getElementById('btn-disable-lock');
+const lockStatusMsg = document.getElementById('lock-status-msg');
+
+const chkAutoLock = document.getElementById('chk-autolock');
+const selAutoLockMinutes = document.getElementById('sel-autolock-minutes');
+const btnSaveAutoLock = document.getElementById('btn-save-autolock');
+const autoLockMsg = document.getElementById('autolock-msg');
+const txtLockShortcut = document.getElementById('txt-lock-shortcut');
+const linkGotoHotkeys = document.getElementById('link-goto-hotkeys');
+
+const pwdModalOverlay = document.getElementById('pwd-modal-overlay');
+const pwdModalTitle = document.getElementById('pwd-modal-title');
+const pwdModalDesc = document.getElementById('pwd-modal-desc');
+const pwdFieldOld = document.getElementById('pwd-field-old');
+const pwdFieldNew = document.getElementById('pwd-field-new');
+const pwdFieldConfirm = document.getElementById('pwd-field-confirm');
+const inpPwdOld = document.getElementById('inp-pwd-old');
+const inpPwdNew = document.getElementById('inp-pwd-new');
+const inpPwdConfirm = document.getElementById('inp-pwd-confirm');
+const pwdModalErr = document.getElementById('pwd-modal-err');
+const btnPwdCancel = document.getElementById('btn-pwd-cancel');
+const btnPwdConfirm = document.getElementById('btn-pwd-confirm');
+
+function getActiveLocaleDict() {
+  const isZh = document.getElementById('rad-lang-zh')?.checked || false;
+  return I18N_SETTINGS[isZh ? 'zh-CN' : 'en'] || I18N_SETTINGS.en;
+}
+
+function isZhActive() {
+  return !!document.getElementById('rad-lang-zh')?.checked;
+}
+
+async function refreshLockState() {
+  if (!lockApi) return;
+  try {
+    const status = await lockApi.getStatus();
+    if (!status) return;
+    currentLockStatus = status;
+    const t = getActiveLocaleDict();
+
+    if (badgeLockStatus && descLockStatus) {
+      if (status.enabled) {
+        badgeLockStatus.textContent = t.badgeEnabled;
+        badgeLockStatus.style.background = 'rgba(16, 185, 129, 0.15)';
+        badgeLockStatus.style.color = '#10b981';
+        badgeLockStatus.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+        descLockStatus.textContent = t.lockStatusEnabled;
+
+        if (btnSetupLock) btnSetupLock.style.display = 'none';
+        if (btnChangePwd) btnChangePwd.style.display = 'inline-block';
+        if (btnLockNow) btnLockNow.style.display = 'inline-block';
+        if (btnDisableLock) btnDisableLock.style.display = 'inline-block';
+      } else {
+        badgeLockStatus.textContent = t.badgeDisabled;
+        badgeLockStatus.style.background = 'rgba(154, 160, 174, 0.15)';
+        badgeLockStatus.style.color = 'var(--text-dim)';
+        badgeLockStatus.style.borderColor = 'rgba(154, 160, 174, 0.3)';
+        descLockStatus.textContent = t.lockStatusDisabled;
+
+        if (btnSetupLock) btnSetupLock.style.display = 'inline-block';
+        if (btnChangePwd) btnChangePwd.style.display = 'none';
+        if (btnLockNow) btnLockNow.style.display = 'none';
+        if (btnDisableLock) btnDisableLock.style.display = 'none';
+      }
+    }
+
+    if (chkAutoLock) chkAutoLock.checked = !!status.autoLockEnabled;
+    if (selAutoLockMinutes) selAutoLockMinutes.value = String(status.idleMinutes || 15);
+    if (txtLockShortcut) txtLockShortcut.textContent = pretty(status.shortcut || 'CommandOrControl+Shift+L');
+  } catch (err) {
+    console.error('Failed to get lock status:', err);
+  }
+}
+
+function openPasswordModal(mode) {
+  modalMode = mode;
+  const t = getActiveLocaleDict();
+  inpPwdOld.value = '';
+  inpPwdNew.value = '';
+  inpPwdConfirm.value = '';
+  pwdModalErr.textContent = '';
+
+  if (mode === 'setup') {
+    pwdModalTitle.textContent = t.modalTitleSetup;
+    pwdModalDesc.textContent = t.modalDescSetup;
+    pwdFieldOld.style.display = 'none';
+    pwdFieldNew.style.display = 'block';
+    pwdFieldConfirm.style.display = 'block';
+  } else if (mode === 'change') {
+    pwdModalTitle.textContent = t.modalTitleChange;
+    pwdModalDesc.textContent = t.modalDescChange;
+    pwdFieldOld.style.display = 'block';
+    pwdFieldNew.style.display = 'block';
+    pwdFieldConfirm.style.display = 'block';
+  } else if (mode === 'disable') {
+    pwdModalTitle.textContent = t.modalTitleDisable;
+    pwdModalDesc.textContent = t.modalDescDisable;
+    pwdFieldOld.style.display = 'block';
+    pwdFieldNew.style.display = 'none';
+    pwdFieldConfirm.style.display = 'none';
+  }
+
+  pwdModalOverlay.style.display = 'flex';
+  setTimeout(() => {
+    if (mode === 'setup') inpPwdNew.focus();
+    else inpPwdOld.focus();
+  }, 50);
+}
+
+function closePasswordModal() {
+  pwdModalOverlay.style.display = 'none';
+  inpPwdOld.value = '';
+  inpPwdNew.value = '';
+  inpPwdConfirm.value = '';
+  pwdModalErr.textContent = '';
+}
+
+async function handleModalConfirm() {
+  const t = getActiveLocaleDict();
+  pwdModalErr.textContent = '';
+  const oldPwd = inpPwdOld.value;
+  const newPwd = inpPwdNew.value;
+  const confirmPwd = inpPwdConfirm.value;
+
+  if (modalMode === 'setup') {
+    if (!newPwd || newPwd.length < 4) {
+      pwdModalErr.textContent = t.errPwdLength;
+      inpPwdNew.focus();
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      pwdModalErr.textContent = t.errPwdMismatch;
+      inpPwdConfirm.focus();
+      return;
+    }
+    btnPwdConfirm.disabled = true;
+    try {
+      const res = await lockApi.setPassword(newPwd);
+      if (res && res.ok) {
+        closePasswordModal();
+        if (lockStatusMsg) {
+          lockStatusMsg.style.color = '#7ee2a8';
+          lockStatusMsg.textContent = isZhActive() ? '主密码设置成功，锁屏已启用！' : 'Master password set successfully!';
+        }
+        await refreshLockState();
+      } else {
+        pwdModalErr.textContent = (res && res.error) || 'Failed to set password';
+      }
+    } catch (e) {
+      pwdModalErr.textContent = e.message;
+    } finally {
+      btnPwdConfirm.disabled = false;
+    }
+  } else if (modalMode === 'change') {
+    if (!oldPwd) {
+      pwdModalErr.textContent = t.errPwdRequired;
+      inpPwdOld.focus();
+      return;
+    }
+    if (!newPwd || newPwd.length < 4) {
+      pwdModalErr.textContent = t.errPwdLength;
+      inpPwdNew.focus();
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      pwdModalErr.textContent = t.errPwdMismatch;
+      inpPwdConfirm.focus();
+      return;
+    }
+    btnPwdConfirm.disabled = true;
+    try {
+      const res = await lockApi.changePassword(oldPwd, newPwd);
+      if (res && res.ok) {
+        closePasswordModal();
+        if (lockStatusMsg) {
+          lockStatusMsg.style.color = '#7ee2a8';
+          lockStatusMsg.textContent = isZhActive() ? '主密码修改成功！' : 'Master password changed successfully!';
+        }
+        await refreshLockState();
+      } else {
+        pwdModalErr.textContent = (res && res.error) || 'Incorrect password';
+      }
+    } catch (e) {
+      pwdModalErr.textContent = e.message;
+    } finally {
+      btnPwdConfirm.disabled = false;
+    }
+  } else if (modalMode === 'disable') {
+    if (!oldPwd) {
+      pwdModalErr.textContent = t.errPwdRequired;
+      inpPwdOld.focus();
+      return;
+    }
+    btnPwdConfirm.disabled = true;
+    try {
+      const res = await lockApi.disableLock(oldPwd);
+      if (res && res.ok) {
+        closePasswordModal();
+        if (lockStatusMsg) {
+          lockStatusMsg.style.color = '#7ee2a8';
+          lockStatusMsg.textContent = isZhActive() ? '主密码锁屏保护已停用。' : 'Screen lock disabled.';
+        }
+        await refreshLockState();
+      } else {
+        pwdModalErr.textContent = (res && res.error) || 'Incorrect password';
+      }
+    } catch (e) {
+      pwdModalErr.textContent = e.message;
+    } finally {
+      btnPwdConfirm.disabled = false;
+    }
+  }
+}
+
+if (btnSetupLock) btnSetupLock.onclick = () => openPasswordModal('setup');
+if (btnChangePwd) btnChangePwd.onclick = () => openPasswordModal('change');
+if (btnDisableLock) btnDisableLock.onclick = () => openPasswordModal('disable');
+if (btnLockNow) {
+  btnLockNow.onclick = async () => {
+    try {
+      if (lockApi) await lockApi.lockNow();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+}
+
+if (btnSaveAutoLock) {
+  btnSaveAutoLock.onclick = async () => {
+    if (!lockApi) return;
+    if (autoLockMsg) {
+      autoLockMsg.style.color = '#7aa2ff';
+      autoLockMsg.textContent = isZhActive() ? '正在保存自动锁屏设置...' : 'Saving auto-lock settings...';
+    }
+    try {
+      const autoLockEnabled = !!(chkAutoLock && chkAutoLock.checked);
+      const idleMinutes = parseInt(selAutoLockMinutes?.value || '15', 10);
+      const res = await lockApi.updateConfig({ autoLockEnabled, idleMinutes });
+      if (res && res.ok) {
+        if (autoLockMsg) {
+          autoLockMsg.style.color = '#7ee2a8';
+          autoLockMsg.textContent = isZhActive() ? '自动锁屏设置已保存！' : 'Auto-lock settings saved!';
+        }
+        await refreshLockState();
+      } else {
+        if (autoLockMsg) {
+          autoLockMsg.style.color = '#ff9a9a';
+          autoLockMsg.textContent = (res && res.error) || 'Failed to update auto-lock';
+        }
+      }
+    } catch (err) {
+      if (autoLockMsg) {
+        autoLockMsg.style.color = '#ff9a9a';
+        autoLockMsg.textContent = err.message;
+      }
+    }
+  };
+}
+
+if (linkGotoHotkeys) {
+  linkGotoHotkeys.onclick = (e) => {
+    e.preventDefault();
+    if (tabHotkeysBtn) tabHotkeysBtn.click();
+  };
+}
+
+if (btnPwdCancel) btnPwdCancel.onclick = closePasswordModal;
+if (btnPwdConfirm) btnPwdConfirm.onclick = handleModalConfirm;
+if (pwdModalOverlay) {
+  pwdModalOverlay.onclick = (e) => {
+    if (e.target === pwdModalOverlay) closePasswordModal();
+  };
+}
+
+[inpPwdOld, inpPwdNew, inpPwdConfirm].forEach((inp) => {
+  if (!inp) return;
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleModalConfirm();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closePasswordModal();
+    }
+  });
+});
+
+(async () => {
+  try {
+    const data = await api.get();
+    if (data) {
+      labels = data.labels || {};
+      defaults = data.defaults || {};
+      saved = { ...(data.bindings || {}) };
+      pending = { ...(data.bindings || {}) };
+      pruneHotkeys();
+      render();
+    }
+  } catch (err) {
+    console.error('Could not load hotkeys:', err);
+    setMsg('Could not load hotkeys: ' + err, 'err');
+  }
+
+  try { await loadThemeAndUI(); } catch (e) { console.error(e); }
+  try { await refreshLockState(); } catch (e) { console.error(e); }
+
+  if (window.localeAPI && window.localeAPI.onChanged) {
+    window.localeAPI.onChanged(async (newLoc) => {
+      updateLangCardsUI(newLoc);
+      applySettingsLocale(newLoc);
+      try {
+        const d = await api.get();
+        if (d && d.labels) {
+          labels = d.labels || {};
+          pruneHotkeys();
+          render();
+        }
+      } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>
