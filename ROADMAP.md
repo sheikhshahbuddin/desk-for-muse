@@ -24,7 +24,11 @@ and usable. Account safety, low RAM and daily usability outrank features.
 
 ## Phase 2 — Polished daily driver
 
-- [ ] Account rail (56 px) + expanded profile drawer with groups/search
+- [ ] Account rail (56 px) at far left beside the website sidebar, accounts
+      in the lower section (below the website's "+" line), add-account and
+      app settings at the rail bottom; auto-hide by default with an
+      always-on setting; theme-matched colors. Expanded profile drawer
+      with groups/search
 - [ ] Permanent identity header showing active account and host
 - [ ] Protected Profile (extra confirmation for removal/sensitive settings)
 - [ ] Quick chat reusing the live view (no duplicate renderer)
