@@ -919,7 +919,7 @@ function applyPendingWindowNav(win) {
 const profileWindows = new Map(); // profileId -> BrowserWindow
 const profileLastActive = new Map(); // profileId -> last shown timestamp
 const rendererCrashLog = new Map(); // profileId -> [timestamps]
-const MAX_RESIDENT_PROFILE_WINDOWS = 5;
+const MAX_RESIDENT_PROFILE_WINDOWS = 1;
 
 // 渲染进程崩溃有界重建 (v1.5.15, 评审 P1-10): 此前 render-process-gone 零处理,
 // renderer 被 OOM/GPU 崩溃杀掉后窗口对象还在、isVisible 仍为 true, 自愈永不
@@ -1563,9 +1563,13 @@ function switchAccount(id) {
       try {
         const flushProfile = state.profiles.find((p) => profileWindows.get(p.id) === prevWin);
         if (flushProfile) {
-          session.fromPartition(partitionFor(flushProfile.id)).cookies.flushStore().catch(() => {});
+          const _ses = session.fromPartition(partitionFor(flushProfile.id));
+          _ses.cookies.flushStore().catch(() => {});
+          _ses.clearCache().catch(() => {});
         }
       } catch {}
+      // [PATCH] switch karte hi purana account unload: RAM free + cache clear (cookies save rehte hain)
+      try { if (prevWin && !prevWin.isDestroyed()) prevWin.destroy(); } catch {}
     }
 
     buildTrayMenu();
